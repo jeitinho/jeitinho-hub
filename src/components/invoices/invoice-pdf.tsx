@@ -3,7 +3,14 @@
  */
 import { Document, Page, Text, View, StyleSheet } from "@react-pdf/renderer";
 import { PDF_SANS, PDF_SERIF, registerQuotePdfFonts } from "@/lib/pdf/quote-pdf-fonts";
-import { normalizePdfLanguage, PDF_BRAND_LINE, PDF_LOCALE_MAP, pdfDate, INVOICE_I18N } from "@/lib/pdf/pdf-i18n";
+import {
+  normalizePdfLanguage,
+  PDF_BRAND_LINE,
+  PDF_LOCALE_MAP,
+  pdfDate,
+  pdfMoney as money,
+  INVOICE_I18N,
+} from "@/lib/pdf/pdf-i18n";
 
 registerQuotePdfFonts();
 
@@ -58,10 +65,6 @@ const s = StyleSheet.create({
   notes: { marginTop: 26, padding: 12, backgroundColor: "#FFFFFF", borderRadius: 4, borderLeftWidth: 3, borderLeftColor: BRAND.terracotta },
   footer: { position: "absolute", bottom: 24, left: 44, right: 44, borderTopWidth: 1, borderTopColor: BRAND.border, paddingTop: 8, fontSize: 7, color: BRAND.inkSoft, textAlign: "center" },
 });
-
-function money(v: number, currency: string, locale: string) {
-  return `${v.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${currency}`;
-}
 
 export function InvoicePdf({ invoice }: { invoice: InvoicePdfData }) {
   const lang = normalizePdfLanguage(invoice.language);

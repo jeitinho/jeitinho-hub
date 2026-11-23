@@ -398,6 +398,25 @@ export const PDF_BRAND_LINE: Record<PdfLanguage, string> = {
   ru: "РИО-ДЕ-ЖАНЕЙРО · КОНСЬЕРЖ-СЕРВИС",
 };
 
+/**
+ * Formats a money amount for a PDF. `toLocaleString` inserts a narrow no-break
+ * space (U+202F) — or a plain non-breaking space (U+00A0) in some locales — as
+ * the thousands separator for fr/ru-style grouping. The quote/invoice PDFs
+ * embed Fontsource's Latin-subset Fraunces/Inter, which has no glyph for those
+ * codepoints: react-pdf then draws the next character on top of the missing
+ * glyph's slot instead of advancing past it, e.g. "3 940" rendering as "3Ð40".
+ * Swapping in a plain space (always present in a Latin font) keeps the same
+ * grouping, just with a safe character.
+ */
+export function pdfMoney(v: number, currency: string, locale: string): string {
+  const formatted = v.toLocaleString(locale, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+  const safe = formatted.replace(/[    ]/g, " ");
+  return `${safe} ${currency}`;
+}
+
 /** "2026-12-26" → 26/12/2026 (fr), 26.12.2026 (de), 12/26/2026 (en)… ; "—" when empty. */
 export function pdfDate(value: string | null | undefined, lang: PdfLanguage): string {
   if (!value) return "—";

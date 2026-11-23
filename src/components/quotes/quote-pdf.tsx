@@ -5,7 +5,14 @@
 import { Document, Page, Text, View, StyleSheet } from "@react-pdf/renderer";
 import { PDF_SANS, PDF_SERIF, registerQuotePdfFonts } from "@/lib/pdf/quote-pdf-fonts";
 import { IconCheck, IconX, IconPackage } from "@/lib/pdf/quote-pdf-icons";
-import { normalizePdfLanguage, PDF_BRAND_LINE, PDF_LOCALE_MAP, pdfDate, QUOTE_I18N } from "@/lib/pdf/pdf-i18n";
+import {
+  normalizePdfLanguage,
+  PDF_BRAND_LINE,
+  PDF_LOCALE_MAP,
+  pdfDate,
+  pdfMoney as money,
+  QUOTE_I18N,
+} from "@/lib/pdf/pdf-i18n";
 
 registerQuotePdfFonts();
 
@@ -182,11 +189,6 @@ const s = StyleSheet.create({
     textAlign: "center",
   },
 });
-
-function money(v: number, currency: string, locale: string) {
-  return `${v.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${currency}`;
-}
-
 
 function safeStrings(v: unknown): string[] {
   return Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : [];
