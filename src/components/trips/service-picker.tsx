@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- typage historique (lignes Supabase lues en any) */
 import { fromRioInput } from "@/lib/rio-time";
+import { placementFromScheduledStart } from "@/lib/trips/schedule-sync";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -77,6 +78,8 @@ export function TripServicePicker({ tripId, onAdded }: { tripId: string; onAdded
         : s.commission_basis === "gross_margin"
           ? Math.max(0, saleTotal - costTotal) * pct
           : saleTotal * pct;
+    const scheduledStartIso = fromRioInput(scheduledStart);
+    const placement = placementFromScheduledStart(scheduledStartIso);
     const { error } = await supabase.from("trip_activities").insert({
       trip_id: tripId,
       title: s.title,
@@ -84,7 +87,8 @@ export function TripServicePicker({ tripId, onAdded }: { tripId: string; onAdded
       service_id: s.id,
       status: "to_plan",
       partner_id: partnerId || s.partner_id || null,
-      scheduled_start: fromRioInput(scheduledStart),
+      scheduled_start: scheduledStartIso,
+      ...(placement ? { day: placement.day, slot: placement.slot } : {}),
       quantity: qty,
       sale_price: saleTotal,
       supplier_cost: costTotal,

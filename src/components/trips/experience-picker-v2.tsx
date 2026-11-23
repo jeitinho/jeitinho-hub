@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- typage historique (lignes Supabase lues en any) */
 import { fromRioInput } from "@/lib/rio-time";
+import { placementFromScheduledStart } from "@/lib/trips/schedule-sync";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -92,6 +93,8 @@ export function TripExperiencePicker({
     if (supplierUnit < 0) return toast.error("Renseigne le coût fournisseur.");
     const saleTotal = saleUnit * qty;
     const supplierTotal = supplierUnit * qty;
+    const scheduledStartIso = fromRioInput(scheduledStart);
+    const placement = placementFromScheduledStart(scheduledStartIso);
     const { error } = await supabase.from("trip_activities").insert({
       trip_id: tripId,
       experience_id: selected.id,
@@ -99,7 +102,10 @@ export function TripExperiencePicker({
       title: selected.title,
       activity_type: "experience",
       status: "to_plan",
-      scheduled_start: fromRioInput(scheduledStart),
+      scheduled_start: scheduledStartIso,
+      // Dating it here also places it on the Planning grid straight away,
+      // instead of leaving it "à placer" until the same date is re-entered there.
+      ...(placement ? { day: placement.day, slot: placement.slot } : {}),
       quantity: qty,
       sale_price: saleTotal,
       supplier_cost: supplierTotal,

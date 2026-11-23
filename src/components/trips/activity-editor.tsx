@@ -16,12 +16,15 @@ import { Card } from "@/components/ui/card";
 import { toast } from "sonner";
 import { ACTIVITY_STATUSES } from "@/lib/trips/status";
 import { fromRioInput, toRioInput } from "@/lib/rio-time";
+import { placementFromScheduledStart } from "@/lib/trips/schedule-sync";
 type Activity = {
   id?: string;
   title: string;
   activity_type: string;
   partner_id?: string | null;
   scheduled_start?: string | null;
+  day?: string | null;
+  slot?: string | null;
   quantity: number;
   sale_price: number;
   supplier_cost: number;
@@ -96,13 +99,21 @@ export function TripActivityEditor({
     if (!title.trim()) return toast.error("Le titre est obligatoire.");
     setSaving(true);
     try {
+      const scheduledStartIso = fromRioInput(scheduledStart);
+      // Already placed on the Planning grid (day/slot set) → leave that placement alone,
+      // a price/status edit here shouldn't silently move or collapse it. Not yet placed →
+      // derive a day/slot from the date so it doesn't sit in "à placer" until someone
+      // re-enters the same date a second time on the Planning tab.
+      const autoPlacement =
+        !initial?.day && !initial?.slot ? placementFromScheduledStart(scheduledStartIso) : null;
       const payload = {
         trip_id: tripId,
         title: title.trim(),
         activity_type: type,
         status,
         partner_id: partnerId || null,
-        scheduled_start: fromRioInput(scheduledStart),
+        scheduled_start: scheduledStartIso,
+        ...(autoPlacement ? { day: autoPlacement.day, slot: autoPlacement.slot } : {}),
         quantity: qty,
         sale_price: saleTotal,
         supplier_cost: costTotal,

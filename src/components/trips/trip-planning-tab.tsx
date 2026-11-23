@@ -17,6 +17,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { CatalogLinePicker, type CatalogLineSelection } from "@/components/catalog-line-picker";
+import { scheduledStartFromPlacement } from "@/lib/trips/schedule-sync";
+import type { GridSlot } from "@/lib/trips/planning-grid";
 import { cn } from "@/lib/utils";
 
 export type PlanningActivity = {
@@ -384,7 +386,13 @@ function CellEditorSheet({
     setBusy(true);
     const { error } = await supabase
       .from("trip_activities")
-      .update({ day, slot, slot_span: 1, category: a.category ?? "activite" })
+      .update({
+        day,
+        slot,
+        slot_span: 1,
+        category: a.category ?? "activite",
+        scheduled_start: scheduledStartFromPlacement(day, slot as GridSlot, a.display_time),
+      })
       .eq("id", a.id);
     setBusy(false);
     if (error) return void toast.error(error.message);
@@ -411,6 +419,7 @@ function CellEditorSheet({
       day,
       slot,
       category: "activite",
+      scheduled_start: scheduledStartFromPlacement(day, slot as GridSlot),
     });
     setBusy(false);
     if (error) return void toast.error(error.message);
@@ -475,12 +484,14 @@ function CellEditorSheet({
   const saveDetails = async () => {
     if (!activity) return;
     setBusy(true);
+    const trimmedTime = displayTime.trim() || null;
     const { error } = await supabase
       .from("trip_activities")
       .update({
-        display_time: displayTime.trim() || null,
+        display_time: trimmedTime,
         category: activity.kind === "activity" ? category : activity.category,
         is_offered: isOffered,
+        scheduled_start: scheduledStartFromPlacement(day, slot as GridSlot, trimmedTime),
       })
       .eq("id", activity.id);
     setBusy(false);

@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- typage historique (lignes Supabase lues en any) */
 import { fromRioInput } from "@/lib/rio-time";
+import { placementFromScheduledStart } from "@/lib/trips/schedule-sync";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -77,6 +78,8 @@ export function TripTicketPicker({ tripId, onAdded }: { tripId: string; onAdded?
   const add = async () => {
     if (!selected) return toast.error("Choisis un billet.");
     if (saleTotal <= 0) return toast.error("Renseigne le prix de vente.");
+    const scheduledStartIso = fromRioInput(scheduled);
+    const placement = placementFromScheduledStart(scheduledStartIso);
     const { error } = await supabase.from("trip_activities").insert({
       trip_id: tripId,
       title: selected.title,
@@ -84,7 +87,8 @@ export function TripTicketPicker({ tripId, onAdded }: { tripId: string; onAdded?
       ticket_offer_id: selected.id,
       status: "to_plan",
       partner_id: partnerId || null,
-      scheduled_start: fromRioInput(scheduled),
+      scheduled_start: scheduledStartIso,
+      ...(placement ? { day: placement.day, slot: placement.slot } : {}),
       quantity: qty,
       sale_price: saleTotal,
       supplier_cost: costTotal,
