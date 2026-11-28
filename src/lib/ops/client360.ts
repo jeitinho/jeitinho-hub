@@ -136,6 +136,7 @@ export type LeadRow = {
   travel_end: string | null;
   party_size: number | null;
   message?: string | null;
+  instagram?: string | null;
 };
 
 export type ProspectRow = {
@@ -217,7 +218,7 @@ const TRIP_SELECT =
 const TASK_SELECT =
   "id,kind,channel,status,title,due_at,handled_at,created_at,client_id,quote_id,lead_id,prospect_id,partner_id";
 const LEAD_SELECT =
-  "id,name,email,phone,source,request_type,status,received_at,created_at,prospect_id,travel_start,travel_end,party_size";
+  "id,name,email,phone,source,request_type,status,received_at,created_at,prospect_id,travel_start,travel_end,party_size,instagram";
 const PROSPECT_SELECT =
   "id,name,email,phone,source,status,created_at,client_id,travel_start,travel_end,party_size";
 const EVENT_SELECT = "id,title,kind,starts_at,ends_at,all_day,location,related_trip_id";
@@ -834,6 +835,7 @@ export function buildClient360(c: ClientLike, raw: Client360Raw, now = Date.now(
         fmtRange(l.travel_start, l.travel_end) &&
           `séjour ${fmtRange(l.travel_start, l.travel_end)}`,
         l.party_size ? `${l.party_size} pers.` : null,
+        l.instagram ? `Instagram : ${l.instagram}` : null,
         p ? `prospect : ${PROSPECT_STATUS_LABELS[p.status] ?? p.status}` : null,
       ),
       status: LEAD_STATUS_LABELS[l.status] ?? l.status,

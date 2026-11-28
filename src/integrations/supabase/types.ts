@@ -312,57 +312,81 @@ export type Database = {
       bookings: {
         Row: {
           amount_due: number
+          consent_media: boolean
           created_at: string
           email: string
           id: string
+          instagram: string | null
           items: Json
           nb_travelers: number
           nom: string
           payment_method: string
           payment_mode: string
           prenom: string
+          ref: string | null
           reference: string
           status: string
           subtotal: number
           telephone: string
           travelers: Json
           updated_at: string
+          utm_campaign: string | null
+          utm_content: string | null
+          utm_medium: string | null
+          utm_source: string | null
+          utm_term: string | null
         }
         Insert: {
           amount_due?: number
+          consent_media?: boolean
           created_at?: string
           email: string
           id?: string
+          instagram?: string | null
           items?: Json
           nb_travelers?: number
           nom: string
           payment_method: string
           payment_mode: string
           prenom: string
+          ref?: string | null
           reference: string
           status?: string
           subtotal?: number
           telephone: string
           travelers?: Json
           updated_at?: string
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          utm_term?: string | null
         }
         Update: {
           amount_due?: number
+          consent_media?: boolean
           created_at?: string
           email?: string
           id?: string
+          instagram?: string | null
           items?: Json
           nb_travelers?: number
           nom?: string
           payment_method?: string
           payment_mode?: string
           prenom?: string
+          ref?: string | null
           reference?: string
           status?: string
           subtotal?: number
           telephone?: string
           travelers?: Json
           updated_at?: string
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          utm_term?: string | null
         }
         Relationships: []
       }
@@ -551,6 +575,7 @@ export type Database = {
       clients: {
         Row: {
           assigned_to: string | null
+          auth_user_id: string | null
           billing_address: string | null
           company_name: string | null
           created_at: string
@@ -571,6 +596,7 @@ export type Database = {
         }
         Insert: {
           assigned_to?: string | null
+          auth_user_id?: string | null
           billing_address?: string | null
           company_name?: string | null
           created_at?: string
@@ -591,6 +617,7 @@ export type Database = {
         }
         Update: {
           assigned_to?: string | null
+          auth_user_id?: string | null
           billing_address?: string | null
           company_name?: string | null
           created_at?: string
@@ -1160,58 +1187,82 @@ export type Database = {
         Row: {
           activites: string[] | null
           budget_personne: string | null
+          consent_media: boolean
           created_at: string | null
           date_depart: string | null
           duree: string | null
           email: string
           id: string
+          instagram: string | null
           message: string | null
           nb_voyageurs: number
           niveau_confort: string | null
           nom: string
           notes_internes: string | null
           prenom: string
+          ref: string | null
           statut: string | null
           telephone: string
           type_vehicule: string | null
+          utm_campaign: string | null
+          utm_content: string | null
+          utm_medium: string | null
+          utm_source: string | null
+          utm_term: string | null
           villes_souhaitees: string[] | null
         }
         Insert: {
           activites?: string[] | null
           budget_personne?: string | null
+          consent_media?: boolean
           created_at?: string | null
           date_depart?: string | null
           duree?: string | null
           email: string
           id?: string
+          instagram?: string | null
           message?: string | null
           nb_voyageurs?: number
           niveau_confort?: string | null
           nom: string
           notes_internes?: string | null
           prenom: string
+          ref?: string | null
           statut?: string | null
           telephone: string
           type_vehicule?: string | null
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          utm_term?: string | null
           villes_souhaitees?: string[] | null
         }
         Update: {
           activites?: string[] | null
           budget_personne?: string | null
+          consent_media?: boolean
           created_at?: string | null
           date_depart?: string | null
           duree?: string | null
           email?: string
           id?: string
+          instagram?: string | null
           message?: string | null
           nb_voyageurs?: number
           niveau_confort?: string | null
           nom?: string
           notes_internes?: string | null
           prenom?: string
+          ref?: string | null
           statut?: string | null
           telephone?: string
           type_vehicule?: string | null
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          utm_term?: string | null
           villes_souhaitees?: string[] | null
         }
         Relationships: []
@@ -1787,10 +1838,12 @@ export type Database = {
           location: string | null
           max_group_size: number | null
           min_age: number | null
+          moment: string | null
           neighborhood: string | null
           partner_id: string | null
           price_from: number | null
           price_model: string
+          privatisable: boolean
           requires_driver: boolean
           seo_description: string | null
           seo_title: string | null
@@ -1799,9 +1852,12 @@ export type Database = {
           supplier_cost: number | null
           supplier_net: number | null
           tags: string[]
+          theme: string | null
           title: string
           updated_at: string
+          variant_of: string | null
           videos: Json
+          with_who: string[] | null
         }
         Insert: {
           category?: string | null
@@ -1828,10 +1884,12 @@ export type Database = {
           location?: string | null
           max_group_size?: number | null
           min_age?: number | null
+          moment?: string | null
           neighborhood?: string | null
           partner_id?: string | null
           price_from?: number | null
           price_model?: string
+          privatisable?: boolean
           requires_driver?: boolean
           seo_description?: string | null
           seo_title?: string | null
@@ -1840,9 +1898,12 @@ export type Database = {
           supplier_cost?: number | null
           supplier_net?: number | null
           tags?: string[]
+          theme?: string | null
           title: string
           updated_at?: string
+          variant_of?: string | null
           videos?: Json
+          with_who?: string[] | null
         }
         Update: {
           category?: string | null
@@ -1869,10 +1930,12 @@ export type Database = {
           location?: string | null
           max_group_size?: number | null
           min_age?: number | null
+          moment?: string | null
           neighborhood?: string | null
           partner_id?: string | null
           price_from?: number | null
           price_model?: string
+          privatisable?: boolean
           requires_driver?: boolean
           seo_description?: string | null
           seo_title?: string | null
@@ -1881,9 +1944,12 @@ export type Database = {
           supplier_cost?: number | null
           supplier_net?: number | null
           tags?: string[]
+          theme?: string | null
           title?: string
           updated_at?: string
+          variant_of?: string | null
           videos?: Json
+          with_who?: string[] | null
         }
         Relationships: [
           {
@@ -1891,6 +1957,13 @@ export type Database = {
             columns: ["partner_id"]
             isOneToOne: false
             referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "experiences_variant_of_fkey"
+            columns: ["variant_of"]
+            isOneToOne: false
+            referencedRelation: "experiences"
             referencedColumns: ["id"]
           },
         ]
@@ -2212,11 +2285,13 @@ export type Database = {
           activities: string[]
           assigned_to: string | null
           campaign: string | null
+          consent_media: boolean
           created_at: string
           email: string | null
           estimated_value: number | null
           external_ref: string | null
           id: string
+          instagram: string | null
           last_contact_at: string | null
           message: string | null
           name: string | null
@@ -2248,11 +2323,13 @@ export type Database = {
           activities?: string[]
           assigned_to?: string | null
           campaign?: string | null
+          consent_media?: boolean
           created_at?: string
           email?: string | null
           estimated_value?: number | null
           external_ref?: string | null
           id?: string
+          instagram?: string | null
           last_contact_at?: string | null
           message?: string | null
           name?: string | null
@@ -2284,11 +2361,13 @@ export type Database = {
           activities?: string[]
           assigned_to?: string | null
           campaign?: string | null
+          consent_media?: boolean
           created_at?: string
           email?: string | null
           estimated_value?: number | null
           external_ref?: string | null
           id?: string
+          instagram?: string | null
           last_contact_at?: string | null
           message?: string | null
           name?: string | null
@@ -3673,12 +3752,14 @@ export type Database = {
         Row: {
           adresse_exacte: string | null
           categorie: string | null
+          consent_media: boolean
           created_at: string | null
           date_souhaitee: string | null
           email: string
           experience: string
           heure: string | null
           id: string
+          instagram: string | null
           message: string | null
           montant_paye: number | null
           montant_total: number | null
@@ -3687,18 +3768,26 @@ export type Database = {
           notes_internes: string | null
           prenom: string
           quartier_pickup: string | null
+          ref: string | null
           statut: string | null
           telephone: string
+          utm_campaign: string | null
+          utm_content: string | null
+          utm_medium: string | null
+          utm_source: string | null
+          utm_term: string | null
         }
         Insert: {
           adresse_exacte?: string | null
           categorie?: string | null
+          consent_media?: boolean
           created_at?: string | null
           date_souhaitee?: string | null
           email: string
           experience: string
           heure?: string | null
           id?: string
+          instagram?: string | null
           message?: string | null
           montant_paye?: number | null
           montant_total?: number | null
@@ -3707,18 +3796,26 @@ export type Database = {
           notes_internes?: string | null
           prenom: string
           quartier_pickup?: string | null
+          ref?: string | null
           statut?: string | null
           telephone: string
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          utm_term?: string | null
         }
         Update: {
           adresse_exacte?: string | null
           categorie?: string | null
+          consent_media?: boolean
           created_at?: string | null
           date_souhaitee?: string | null
           email?: string
           experience?: string
           heure?: string | null
           id?: string
+          instagram?: string | null
           message?: string | null
           montant_paye?: number | null
           montant_total?: number | null
@@ -3727,8 +3824,38 @@ export type Database = {
           notes_internes?: string | null
           prenom?: string
           quartier_pickup?: string | null
+          ref?: string | null
           statut?: string | null
           telephone?: string
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          utm_term?: string | null
+        }
+        Relationships: []
+      }
+      reveillon_night_seats: {
+        Row: {
+          capacity: number
+          id: number
+          sales_cutoff: string
+          sold: number
+          updated_at: string
+        }
+        Insert: {
+          capacity?: number
+          id?: number
+          sales_cutoff?: string
+          sold?: number
+          updated_at?: string
+        }
+        Update: {
+          capacity?: number
+          id?: number
+          sales_cutoff?: string
+          sold?: number
+          updated_at?: string
         }
         Relationships: []
       }
@@ -3962,6 +4089,7 @@ export type Database = {
           created_by: string | null
           currency: string
           description: string | null
+          famille: string | null
           fixed_cost: number | null
           group_slug: string | null
           id: string
@@ -3988,6 +4116,7 @@ export type Database = {
           created_by?: string | null
           currency?: string
           description?: string | null
+          famille?: string | null
           fixed_cost?: number | null
           group_slug?: string | null
           id?: string
@@ -4014,6 +4143,7 @@ export type Database = {
           created_by?: string | null
           currency?: string
           description?: string | null
+          famille?: string | null
           fixed_cost?: number | null
           group_slug?: string | null
           id?: string
@@ -4226,6 +4356,7 @@ export type Database = {
           id: string
           is_active: boolean
           label: string
+          prestation_fee: number | null
           public_price: number | null
           sort_order: number
           supplier_cost: number | null
@@ -4239,6 +4370,7 @@ export type Database = {
           id?: string
           is_active?: boolean
           label: string
+          prestation_fee?: number | null
           public_price?: number | null
           sort_order?: number
           supplier_cost?: number | null
@@ -4252,6 +4384,7 @@ export type Database = {
           id?: string
           is_active?: boolean
           label?: string
+          prestation_fee?: number | null
           public_price?: number | null
           sort_order?: number
           supplier_cost?: number | null
@@ -4734,6 +4867,56 @@ export type Database = {
           },
         ]
       }
+      trip_client_logistics: {
+        Row: {
+          accommodation_address: string | null
+          accommodation_name: string | null
+          arrival_at: string | null
+          arrival_flight_number: string | null
+          created_at: string
+          departure_at: string | null
+          departure_flight_number: string | null
+          id: string
+          notes: string | null
+          trip_id: string
+          updated_at: string
+        }
+        Insert: {
+          accommodation_address?: string | null
+          accommodation_name?: string | null
+          arrival_at?: string | null
+          arrival_flight_number?: string | null
+          created_at?: string
+          departure_at?: string | null
+          departure_flight_number?: string | null
+          id?: string
+          notes?: string | null
+          trip_id: string
+          updated_at?: string
+        }
+        Update: {
+          accommodation_address?: string | null
+          accommodation_name?: string | null
+          arrival_at?: string | null
+          arrival_flight_number?: string | null
+          created_at?: string
+          departure_at?: string | null
+          departure_flight_number?: string | null
+          id?: string
+          notes?: string | null
+          trip_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trip_client_logistics_trip_id_fkey"
+            columns: ["trip_id"]
+            isOneToOne: true
+            referencedRelation: "trips"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       trip_logistics: {
         Row: {
           arrival_airport: string | null
@@ -5029,48 +5212,72 @@ export type Database = {
       trouver_jeitinho: {
         Row: {
           budget: string | null
+          consent_media: boolean
           created_at: string | null
           duree: string | null
           email: string
           extras: Json | null
           id: string
+          instagram: string | null
           interets: string[] | null
           nb_voyageurs: string | null
           notes_internes: string | null
           prenom: string
           programme_genere: string | null
+          ref: string | null
           statut: string | null
           telephone: string
+          utm_campaign: string | null
+          utm_content: string | null
+          utm_medium: string | null
+          utm_source: string | null
+          utm_term: string | null
         }
         Insert: {
           budget?: string | null
+          consent_media?: boolean
           created_at?: string | null
           duree?: string | null
           email: string
           extras?: Json | null
           id?: string
+          instagram?: string | null
           interets?: string[] | null
           nb_voyageurs?: string | null
           notes_internes?: string | null
           prenom: string
           programme_genere?: string | null
+          ref?: string | null
           statut?: string | null
           telephone: string
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          utm_term?: string | null
         }
         Update: {
           budget?: string | null
+          consent_media?: boolean
           created_at?: string | null
           duree?: string | null
           email?: string
           extras?: Json | null
           id?: string
+          instagram?: string | null
           interets?: string[] | null
           nb_voyageurs?: string | null
           notes_internes?: string | null
           prenom?: string
           programme_genere?: string | null
+          ref?: string | null
           statut?: string | null
           telephone?: string
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          utm_term?: string | null
         }
         Relationships: []
       }
@@ -5423,6 +5630,20 @@ export type Database = {
         }
         Relationships: []
       }
+      demandes_unifiees: {
+        Row: {
+          email: string | null
+          id: string | null
+          lien: string | null
+          message: string | null
+          nom: string | null
+          received_at: string | null
+          source: string | null
+          statut: string | null
+          telephone: string | null
+        }
+        Relationships: []
+      }
       event_tracking_stats: {
         Row: {
           event_id: string | null
@@ -5551,6 +5772,7 @@ export type Database = {
       crm_generate_payment_reminders: { Args: never; Returns: number }
       crm_generate_quote_followups: { Args: never; Returns: number }
       crm_generate_trip_messages: { Args: never; Returns: number }
+      current_client_id: { Args: never; Returns: string }
       dispatch_assign: {
         Args: {
           p_assignee: string
@@ -5655,6 +5877,7 @@ export type Database = {
         Args: { d?: string; with_kits?: boolean }
         Returns: string
       }
+      link_my_client_account: { Args: never; Returns: string }
       morning_brief_text: { Args: never; Returns: string }
       my_guide_trips: {
         Args: never
@@ -5729,6 +5952,18 @@ export type Database = {
         Returns: undefined
       }
       quotes_expire_and_warn: { Args: never; Returns: number }
+      release_reveillon_seats: { Args: { p_qty: number }; Returns: undefined }
+      reserve_reveillon_seats: { Args: { p_qty: number }; Returns: boolean }
+      reveillon_seats_status: {
+        Args: never
+        Returns: {
+          capacity: number
+          remaining: number
+          sales_cutoff: string
+          sales_open: boolean
+          sold: number
+        }[]
+      }
       safe_date: { Args: { p: string }; Returns: string }
       sell_ticket_quote: {
         Args: {
@@ -5768,6 +6003,11 @@ export type Database = {
       ticketing_sync: { Args: never; Returns: undefined }
       trip_client_language: { Args: { p_quote_id: string }; Returns: string }
       trips_auto_status: { Args: never; Returns: number }
+      unpublish_past_ticket_offers: { Args: never; Returns: undefined }
+      upsert_my_client_account: {
+        Args: { p_first_name: string; p_phone: string }
+        Returns: string
+      }
       urlencode: { Args: { t: string }; Returns: string }
       whatsapp_apply_action: {
         Args: {
