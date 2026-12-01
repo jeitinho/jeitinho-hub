@@ -1,6 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import {
   AGENTS,
+  RETIRED_AGENTS,
   TASK_KIND_LABELS,
   latestByChannel,
   type AgentRun,
@@ -330,7 +331,7 @@ export async function fetchCockpit(): Promise<Cockpit> {
 
 /** État de chaque agent déclaré, plus ceux qui écrivent dans agent_runs sans être déclarés. */
 export function agentHealth(runRows: AgentRun[], now: Date = new Date()): AgentHealth[] {
-  const known = new Set(AGENTS.map((a) => a.key));
+  const known = new Set([...AGENTS.map((a) => a.key), ...RETIRED_AGENTS]);
   const declared: AgentHealth[] = AGENTS.map((a) => {
     const last = runRows.find((r) => r.agent === a.key) ?? null;
     let state: AgentHealth["state"] = "ok";

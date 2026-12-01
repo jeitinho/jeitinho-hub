@@ -47,7 +47,7 @@ export function WriterLoad() {
     for (const i of items)
       if (isOverdue(i, today)) late.set(ownerOf(i), (late.get(ownerOf(i)) ?? 0) + 1);
     const owners = Array.from(ownerSet).filter(
-      (o) => o !== UNASSIGNED || grid.has(o) || late.has(o),
+      (o) => (EDITORIAL_OWNERS as readonly string[]).includes(o) ? true : grid.has(o) || late.has(o),
     );
     return { owners, statuses, grid, late, total: scoped.length };
   }, [items, start, end, today]);

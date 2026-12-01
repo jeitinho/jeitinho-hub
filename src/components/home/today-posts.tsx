@@ -44,7 +44,7 @@ import { supabase } from "@/integrations/supabase/client";
 
 const TODAY_POSTS_KEY = ["today-posts"];
 
-/** Clés à rafraîchir après une action (planning, accueil Lili, WhatsApp, cockpit, calendrier). */
+/** Clés à rafraîchir après une action (planning, accueil média, WhatsApp, cockpit, calendrier). */
 const RELATED_KEYS = [
   TODAY_POSTS_KEY,
   ["media", "editorial-items"],
@@ -77,8 +77,8 @@ type Row = {
 const GROUPS: { value: string; label: string }[] = [
   { value: "ig_afrolove", label: "@afrolove.brasil" },
   { value: "ig_conciergerie", label: "@jeitinho.conciergerie" },
-  { value: "ig_media", label: "@jeitinho.fr · Lili" },
-  { value: "whatsapp", label: "Groupe WhatsApp · Lili" },
+  { value: "ig_media", label: "@jeitinho.fr" },
+  { value: "whatsapp", label: "Groupe WhatsApp" },
   { value: "autre", label: "Autres" },
 ];
 
@@ -169,7 +169,7 @@ async function fetchTodayPosts(): Promise<Row[]> {
       status: p.status,
       statusLabel: meta.label,
       statusTone: meta.tone,
-      owner: "Lili",
+      owner: "Rafael",
       notes: p.content,
       done: p.status === "envoye",
       dropped: p.status === "annule",

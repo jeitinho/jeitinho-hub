@@ -177,13 +177,21 @@ export const AGENTS: AgentDefinition[] = [
     schedule: "Tous les jours 10h47",
     output: "Audience et campagnes voyages conciergerie",
   },
-  {
-    key: "media-lili",
-    name: "Média — Lili",
-    schedule: "Planification à confirmer",
-    output: "Plan média de Lili (Instagram, TikTok, groupe WhatsApp)",
-  },
+  // Équipe d'agents qui remplace Lili, Luan et Patricia depuis le 28/11/2026 (Rafael seul).
+  { key: "sentinelle", name: "Sentinelle", schedule: "Lundi", output: "Ce qui est cassé, bloqué ou inutile (site, agents)" },
+  { key: "studio-visuels", name: "Studio visuels", schedule: "Tous les jours", output: "Visuels et carrousels @jeitinho.fr prêts à valider" },
+  { key: "studio-video", name: "Studio vidéo", schedule: "Samedi (tournage), dimanche et mercredi (montage)", output: "Plan de tournage, montages à valider" },
+  { key: "operations-qualite", name: "Opérations & qualité", schedule: "Tous les jours", output: "Contrôle des sorties à 48 h, avis clients" },
+  { key: "ventes-partenaires", name: "Ventes & partenaires", schedule: "2 fois par semaine", output: "Démarchage B2B, fidélisation, collabs à valider" },
+  { key: "produit-achats-traduction", name: "Produit, achats & traduction", schedule: "2 fois par semaine", output: "Catalogue et prix, confirmations fournisseurs, traductions" },
+  { key: "finance-juridique", name: "Finance & juridique", schedule: "2 fois par mois", output: "Point financier, checklist juridique" },
+  { key: "pub-performance", name: "Pub & performance", schedule: "1 fois par semaine", output: "Recommandations publicité" },
 ];
+
+// Agents arrêtés : leurs anciens passages restent dans agent_runs, mais ils ne
+// doivent plus apparaître (ni « en silence », ni « non déclaré ») dans le cockpit.
+// media-lili et cm-brief-mail : arrêtés le 28/11/2026, Lili ne fait plus partie de l'équipe.
+export const RETIRED_AGENTS = new Set(["media-lili", "cm-brief-mail"]);
 
 export async function fetchAgentRuns(limit = 200): Promise<AgentRun[]> {
   return check(
