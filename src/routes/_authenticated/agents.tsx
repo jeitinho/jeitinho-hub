@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   AGENTS,
+  RETIRED_AGENTS,
   fetchAgentRuns,
   fmtDateTime,
   type AgentDefinition,
@@ -46,7 +47,7 @@ function AgentsPage() {
 
   // Agents qui écrivent dans agent_runs sans figurer dans le registre : affichés « non déclaré ».
   const list = useMemo<(AgentDefinition & { undeclared?: boolean })[]>(() => {
-    const known = new Set(AGENTS.map((a) => a.key));
+    const known = new Set([...AGENTS.map((a) => a.key), ...RETIRED_AGENTS]);
     const extra = [...byAgent.keys()]
       .filter((k) => !known.has(k))
       .map((k) => ({

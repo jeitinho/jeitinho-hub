@@ -125,7 +125,9 @@ export function channelName(channel: string | null | undefined, short = false): 
 }
 
 export const EDITORIAL_PRIORITIES = ["Haute", "Moyenne", "Basse"] as const;
-export const EDITORIAL_OWNERS = ["Rafael", "Lili", "Vidéaste"] as const;
+// Lili ne fait plus partie de l'équipe (28/11/2026) : ses anciens contenus gardent
+// leur propriétaire, mais on ne lui attribue plus rien de nouveau.
+export const EDITORIAL_OWNERS = ["Rafael", "Vidéaste"] as const;
 
 export const PRIORITY_TONE: Record<string, string> = {
   Haute: "border-destructive/40 text-destructive",
