@@ -7,6 +7,7 @@ import { Switch } from "@/components/ui/switch";
 import { Card } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { MeetingPointsEditor, toMeetingPoints, type MeetingPoint } from "@/components/meeting-points-editor";
 
 function slugify(s: string) {
   return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
@@ -44,6 +45,7 @@ export type ExperienceValues = {
   inclusions: string[];
   exclusions: string[];
   conditions: string[];
+  meeting_points: MeetingPoint[];
 };
 
 const splitLines = (value: unknown) => Array.isArray(value) ? value.map(String) : [];
@@ -58,6 +60,7 @@ export function ExperienceForm({ initial, onSubmit }: { initial?: Partial<Experi
     supplier_cost: initial?.supplier_cost ?? null, fixed_cost: initial?.fixed_cost ?? null, commission_pct: initial?.commission_pct ?? 0,
     commission_basis: initial?.commission_basis ?? "sale_price", requires_driver: initial?.requires_driver ?? false, is_excursion: initial?.is_excursion ?? false,
     max_group_size: initial?.max_group_size ?? null, min_age: initial?.min_age ?? null, inclusions: splitLines(initial?.inclusions), exclusions: splitLines(initial?.exclusions), conditions: splitLines(initial?.conditions),
+    meeting_points: toMeetingPoints(initial?.meeting_points),
   });
   const [saving, setSaving] = useState(false);
   const set = <K extends keyof ExperienceValues>(k: K, val: ExperienceValues[K]) => setV((p) => ({ ...p, [k]: val }));
@@ -98,6 +101,11 @@ export function ExperienceForm({ initial, onSubmit }: { initial?: Partial<Experi
         <div className="grid gap-4 sm:grid-cols-3"><div className="space-y-2"><Label>Durée</Label><Input placeholder="ex: 4 heures" value={v.duration ?? ""} onChange={(e) => set("duration", e.target.value)} /></div><div className="space-y-2"><Label>Groupe maximum</Label><Input type="number" min="1" value={v.max_group_size ?? ""} onChange={(e) => set("max_group_size", e.target.value ? Number(e.target.value) : null)} /></div><div className="space-y-2"><Label>Âge minimum</Label><Input type="number" min="0" value={v.min_age ?? ""} onChange={(e) => set("min_age", e.target.value ? Number(e.target.value) : null)} /></div></div>
         <div className="grid gap-4 sm:grid-cols-2"><div className="flex items-center justify-between rounded-lg border p-4"><div><Label>Excursion</Label><p className="text-xs text-muted-foreground">Circuit / sortie hors Rio immédiat</p></div><Switch checked={v.is_excursion} onCheckedChange={(c) => set("is_excursion", c)} /></div><div className="flex items-center justify-between rounded-lg border p-4"><div><Label>Chauffeur requis</Label><p className="text-xs text-muted-foreground">À prévoir dans le devis / voyage</p></div><Switch checked={v.requires_driver} onCheckedChange={(c) => set("requires_driver", c)} /></div></div>
         <div className="grid gap-4 sm:grid-cols-3"><div className="space-y-2"><Label>Inclus — 1 par ligne</Label><Textarea rows={6} value={listLines("inclusions")} onChange={(e) => setLines("inclusions", e.target.value)} /></div><div className="space-y-2"><Label>Non inclus — 1 par ligne</Label><Textarea rows={6} value={listLines("exclusions")} onChange={(e) => setLines("exclusions", e.target.value)} /></div><div className="space-y-2"><Label>Conditions — 1 par ligne</Label><Textarea rows={6} value={listLines("conditions")} onChange={(e) => setLines("conditions", e.target.value)} /></div></div>
+      </Card>
+
+      <Card className="border-border/60 space-y-4 p-6">
+        <p className="tracked text-xs text-muted-foreground">Points de prise en charge</p>
+        <MeetingPointsEditor value={v.meeting_points} onChange={(x) => set("meeting_points", x)} />
       </Card>
     </div>
 
