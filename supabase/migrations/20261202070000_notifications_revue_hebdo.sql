@@ -1,6 +1,6 @@
 -- Notifications de Rafael (02/12/2026) : moins de messages, une grande revue par semaine.
 -- 1. Les rapports périodiques des agents ne partent plus sur WhatsApp un par un :
---    ils sont rangés dans rafael_inbox et regroupés dans la revue du dimanche 18h30.
+--    ils sont rangés dans rafael_inbox et regroupés dans la revue du dimanche 21h30.
 --    Les urgences (réservation, demande client, panne) partent tout de suite, sur
 --    WhatsApp ET en notification du hub.
 -- 2. Les notifications du hub ne vont plus aux membres désactivés (Luan, Patricia).
@@ -81,7 +81,7 @@ begin
   return rid;
 end $$;
 
--- Revue de la semaine : dimanche 18h30 (Rio), un WhatsApp + une notification du hub.
+-- Revue de la semaine : dimanche 21h30 (Rio) = lundi 00h30 UTC, un WhatsApp + une notification du hub.
 create or replace function public.send_weekly_review()
 returns text language plpgsql security definer set search_path to 'public', 'extensions' as $$
 declare
@@ -121,7 +121,7 @@ end $$;
 revoke all on function public.send_weekly_review() from public, anon, authenticated;
 
 select cron.unschedule('revue-hebdo') where exists (select 1 from cron.job where jobname = 'revue-hebdo');
-select cron.schedule('revue-hebdo', '30 21 * * 0', 'select public.send_weekly_review()');
+select cron.schedule('revue-hebdo', '30 0 * * 1', 'select public.send_weekly_review()');
 
 -- Rappels « À poster » : pas pour les contenus produits par les agents (programmés dans Metricool).
 create or replace function public.push_editorial_reminders()
