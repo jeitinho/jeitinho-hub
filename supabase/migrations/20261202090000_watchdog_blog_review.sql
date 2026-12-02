@@ -5,9 +5,9 @@ declare v text;
 begin
   with expected(agent, max_hours) as (values
     ('studio-visuels',30),('studio-contenu',100),('studio-video',100),('getyourguide',16),
-    ('leads-devis',16),('suivi-clients',30),('operations-qualite',30),('chef-de-cabinet',30),
-    ('boite-mail',50),('veille-matchs',100),('ventes-partenaires',100),('produit-achats-traduction',100),
-    ('pub-performance',175),('sentinelle',175),('ventes-manuel',175),('revendeurs-reveillon',80))
+    ('leads-devis',16),('suivi-clients',30),('operations-qualite',30),
+    ('boite-mail',50),('veille-matchs',100),('produit-achats-traduction',100),
+    ('pub-performance',175),('sentinelle',175),('revendeurs-reveillon',80)) -- en pause le 02/12 : chef-de-cabinet, ventes-partenaires, ventes-manuel
   select string_agg(e.agent || ' (' || coalesce(to_char(r.last at time zone 'America/Sao_Paulo','DD/MM HH24"h"'),'jamais') || ')', ', ' order by e.agent)
     into v
   from expected e
