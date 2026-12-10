@@ -31,6 +31,7 @@ const BUCKET_LABELS: Record<ChannelBucket, string> = {
   email: "E-mail",
   instagram: "Instagram",
   sans_contact: "Sans contact",
+  interne: "À régler",
   autre: "Autre canal",
 };
 
@@ -85,13 +86,14 @@ function ValidationPage() {
       email: 0,
       instagram: 0,
       sans_contact: 0,
+      interne: 0,
       autre: 0,
     };
-    for (const i of byKind) c[bucketOf(i.plan)]++;
+    for (const i of byKind) c[bucketOf(i.plan, i.task.kind)]++;
     return c;
   }, [byKind]);
   const visible = useMemo(
-    () => (bucket === "all" ? byKind : byKind.filter((i) => bucketOf(i.plan) === bucket)),
+    () => (bucket === "all" ? byKind : byKind.filter((i) => bucketOf(i.plan, i.task.kind) === bucket)),
     [byKind, bucket],
   );
 
