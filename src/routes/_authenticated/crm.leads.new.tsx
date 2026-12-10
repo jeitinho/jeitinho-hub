@@ -53,7 +53,7 @@ function NewLead() {
   const [saving, setSaving] = useState(false);
 
   const save = async () => {
-    if (!name.trim()) return toast.error("Le nom du lead est obligatoire.");
+    if (!name.trim()) return toast.error("Indique au moins le nom de la personne.");
     setSaving(true);
     try {
       await createLead({
@@ -111,15 +111,21 @@ function NewLead() {
                 <Input
                   className="mt-1.5"
                   type="email"
+                  inputMode="email"
+                  autoComplete="off"
+                  autoCapitalize="none"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="lead@email.com"
+                  placeholder="client@email.com"
                 />
               </div>
               <div>
                 <Label>Téléphone</Label>
                 <Input
                   className="mt-1.5"
+                  type="tel"
+                  inputMode="tel"
+                  autoComplete="off"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="+33… / +55…"

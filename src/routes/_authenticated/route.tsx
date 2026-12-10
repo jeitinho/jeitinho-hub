@@ -11,6 +11,7 @@ import { startDomTranslation } from "@/lib/i18n";
 import { syncLangWithProfile } from "@/lib/hub-lang-sync";
 import { PwaSetup } from "@/components/pwa-setup";
 import { ConfirmHost } from "@/components/confirm-dialog";
+import { AppLoading } from "@/components/app-loading";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
@@ -19,6 +20,7 @@ export const Route = createFileRoute("/_authenticated")({
     if (!me) throw redirect({ to: "/auth" });
     return {};
   },
+  pendingComponent: AppLoading,
   component: AuthenticatedLayout,
 });
 
