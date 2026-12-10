@@ -1,7 +1,7 @@
 import { createFileRoute, redirect, Outlet, useRouterState, Link } from "@tanstack/react-router";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/app-sidebar";
-import { useAuth, canAccessModule, MODULE_ACCESS, profileKind } from "@/hooks/use-auth";
+import { useAuth, canAccessModule, fetchMe, MODULE_ACCESS, profileKind } from "@/hooks/use-auth";
 import { pathnameToTitle } from "@/lib/nav-labels";
 import { PendingValidationScreen } from "@/components/pending-validation-screen";
 import { GlobalSearch } from "@/components/global-search";
@@ -15,8 +15,8 @@ import { ConfirmHost } from "@/components/confirm-dialog";
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
   beforeLoad: async () => {
-    const response = await fetch("/api/auth/me", { credentials: "include" });
-    if (!response.ok) throw redirect({ to: "/auth" });
+    const me = await fetchMe();
+    if (!me) throw redirect({ to: "/auth" });
     return {};
   },
   component: AuthenticatedLayout,

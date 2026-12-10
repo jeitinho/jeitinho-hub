@@ -61,6 +61,9 @@ export function useValidationActions() {
     () => ({
       send: (task: ValidationTask, name: string, opts?: Opts) =>
         withUndo(task, () => markSent(task), `Envoyé à ${name}`, opts),
+      /** Tâche interne (ex. « À régler ») : marquée faite, rien n'est envoyé. */
+      done: (task: ValidationTask, opts?: Opts) =>
+        withUndo(task, () => markSent(task), "Fait", opts),
       discard: (task: ValidationTask, opts?: Opts) =>
         withUndo(task, () => discardTask(task), "Écarté", opts),
       snooze: async (task: ValidationTask) => {

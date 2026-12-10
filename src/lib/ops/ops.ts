@@ -51,7 +51,26 @@ export const TASK_KIND_LABELS: Record<string, string> = {
   campagne_consentement: "Campagne de consentement",
   campagne_email: "Campagne e-mail",
   reveillon_ancien_client: "Réveillon — ancien client",
+  ops_a_regler: "À régler",
+  reponse_avis: "Réponse à un avis",
+  confirmation_fournisseur: "Confirmation fournisseur",
+  achat_fournisseur: "Achat fournisseur",
+  pitch_rp: "Pitch partenaire",
+  relance_rp: "Relance partenaire",
+  partenaire_jeitinho: "Partenaire JEITINHO",
+  fidelisation: "Fidélisation",
 };
+
+/** Libellé lisible d'un type de tâche, même pour un type ajouté plus tard par un agent. */
+export function taskKindLabel(kind: string): string {
+  const known = TASK_KIND_LABELS[kind];
+  if (known) return known;
+  const words = kind.replace(/_/g, " ").trim();
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+/** Tâches internes (choses à faire soi-même) : pas de destinataire, pas de message à envoyer. */
+export const INTERNAL_TASK_KINDS = new Set(["ops_a_regler"]);
 
 export async function fetchValidationQueue(): Promise<ValidationTask[]> {
   return check(

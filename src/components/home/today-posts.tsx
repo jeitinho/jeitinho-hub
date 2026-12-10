@@ -406,6 +406,8 @@ function PostRow({ row, late }: { row: Row; late?: boolean }) {
   );
 }
 
+const LATE_PREVIEW = 3;
+
 /** Bloc « À poster aujourd'hui » de l'accueil admin. */
 export function TodayPosts() {
   const {
@@ -418,6 +420,8 @@ export function TodayPosts() {
     queryFn: fetchTodayPosts,
     refetchInterval: 120_000,
   });
+  // Le retard peut vite compter 20+ lignes : on montre les plus récentes, le reste sur demande.
+  const [showAllLate, setShowAllLate] = useState(false);
   const today = todayKey();
   const now = Date.now();
 
@@ -460,10 +464,22 @@ export function TodayPosts() {
             En retard · {lateRows.length} (7 derniers jours)
           </p>
           <ul className="divide-y divide-border/60">
-            {lateRows.map((r) => (
+            {(showAllLate ? lateRows : lateRows.slice(-LATE_PREVIEW)).map((r) => (
               <PostRow key={r.key} row={r} late />
             ))}
           </ul>
+          {lateRows.length > LATE_PREVIEW && (
+            <Button
+              size="sm"
+              variant="ghost"
+              className="mt-1 h-8 px-2 text-xs text-destructive hover:text-destructive"
+              onClick={() => setShowAllLate((v) => !v)}
+            >
+              {showAllLate
+                ? "Afficher seulement les plus récents"
+                : `Voir les ${lateRows.length - LATE_PREVIEW} plus anciens`}
+            </Button>
+          )}
         </div>
       )}
 

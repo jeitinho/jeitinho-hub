@@ -4,7 +4,7 @@ import { invoiceStatusLabel } from "@/lib/invoices/status";
 import { quoteStatusLabel } from "@/lib/quotes/status";
 import {
   OTA_BOOKING_STATUS_LABELS,
-  TASK_KIND_LABELS,
+  taskKindLabel,
   fmtDateTime,
   type OtaBooking,
 } from "@/lib/ops/ops";
@@ -715,7 +715,7 @@ export function taskItem(t: TaskRow): ItemInput {
     status: TASK_STATUS_LABELS[t.status] ?? t.status,
     // Tâche traitée : la date affichée est handled_at (date d'envoi) ; sinon on rappelle l'échéance.
     detail: join(
-      TASK_KIND_LABELS[t.kind] ?? t.kind,
+      taskKindLabel(t.kind),
       CHANNEL_LABELS[t.channel] ?? t.channel,
       done ? null : `prévue le ${fmtDateTime(t.due_at)}`,
     ),
