@@ -6,7 +6,7 @@ import { Inbox, Zap } from "lucide-react";
 import { PageShell } from "@/components/page-shell";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { TASK_KIND_LABELS, fetchValidationQueue } from "@/lib/ops/ops";
+import { taskKindLabel, fetchValidationQueue } from "@/lib/ops/ops";
 import { bucketOf, fetchTaskRecipients, planSend, type ChannelBucket } from "@/lib/ops/send";
 import { BurstMode } from "@/components/a-valider/burst-mode";
 import { ChannelCounters, type QueueItem } from "@/components/a-valider/shared";
@@ -100,7 +100,7 @@ function ValidationPage() {
     const ready = (i: QueueItem) => (i.plan.primary && i.plan.hasDraft ? 0 : 1);
     const ordered = [...visible].sort((a, b) => ready(a) - ready(b));
     const label = [
-      kind === "all" ? "Toutes les tâches" : (TASK_KIND_LABELS[kind] ?? kind),
+      kind === "all" ? "Toutes les tâches" : taskKindLabel(kind),
       bucket === "all" ? null : BUCKET_LABELS[bucket],
     ]
       .filter(Boolean)
@@ -146,7 +146,7 @@ function ValidationPage() {
               variant={kind === k ? "default" : "outline"}
               onClick={() => setKind(k)}
             >
-              {TASK_KIND_LABELS[k] ?? k} <span className="ml-1.5 opacity-70">{n}</span>
+              {taskKindLabel(k)} <span className="ml-1.5 opacity-70">{n}</span>
             </Button>
           ))}
         </div>

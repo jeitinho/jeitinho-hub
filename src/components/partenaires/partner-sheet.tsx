@@ -20,7 +20,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { TASK_KIND_LABELS, fmtDateTime, fmtMoney } from "@/lib/ops/ops";
+import { taskKindLabel, fmtDateTime, fmtMoney } from "@/lib/ops/ops";
 import {
   KIND_LABEL,
   PARTNER_KINDS,
@@ -438,7 +438,7 @@ function PartnerForm({
                     <span className="min-w-0">
                       <span className="block truncate">{t.title}</span>
                       <span className="text-muted-foreground">
-                        {TASK_KIND_LABELS[t.kind] ?? t.kind} · {fmtDateTime(t.due_at)}
+                        {taskKindLabel(t.kind)} · {fmtDateTime(t.due_at)}
                       </span>
                     </span>
                     <span className="shrink-0 text-muted-foreground">{taskStatus(t.status)}</span>

@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Textarea } from "@/components/ui/textarea";
-import { TASK_KIND_LABELS } from "@/lib/ops/ops";
+import { taskKindLabel } from "@/lib/ops/ops";
 import { CHANNEL_LABELS, missingReason, type SendOption } from "@/lib/ops/send";
 import type { ValidationActions } from "./use-validation-actions";
 import {
@@ -275,7 +275,7 @@ export function BurstMode({
             <>
               <div className="flex flex-wrap items-center gap-2">
                 <Badge variant="secondary">
-                  {TASK_KIND_LABELS[item.task.kind] ?? item.task.kind}
+                  {taskKindLabel(item.task.kind)}
                 </Badge>
                 <span className="pill">
                   {CHANNEL_LABELS[item.plan.primary?.channel ?? item.task.channel] ??

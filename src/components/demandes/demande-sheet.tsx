@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { TASK_KIND_LABELS, fmtDateTime, fmtMoney } from "@/lib/ops/ops";
+import { taskKindLabel, fmtDateTime, fmtMoney } from "@/lib/ops/ops";
 import {
   LEAD_STATUS_LABEL,
   QUOTE_STATUS_LABEL,
@@ -285,7 +285,7 @@ function DemandeDetail({
                 <span className="min-w-0">
                   <span className="block truncate">{t.title}</span>
                   <span className="text-xs text-muted-foreground">
-                    {TASK_KIND_LABELS[t.kind] ?? t.kind} · échéance {fmtDateTime(t.due_at)}
+                    {taskKindLabel(t.kind)} · échéance {fmtDateTime(t.due_at)}
                   </span>
                 </span>
                 {t.status === "a_valider" ? (

@@ -43,18 +43,47 @@ async function bridgeSupabaseSession() {
   }
 }
 
+/*
+ * Profil connecté, partagé par toute l'app.
+ *
+ * Avant : chaque composant qui appelait useAuth() refaisait son propre
+ * fetch("/api/auth/me") (18 composants), en plus de celui du beforeLoad à
+ * chaque changement de page. Maintenant une seule requête est partagée et
+ * réutilisée pendant 60 s ; connexion et déconnexion rechargent la page, ce
+ * qui vide ce cache.
+ */
+const ME_TTL_MS = 60_000;
+let mePromise: Promise<AuthUser | null> | null = null;
+let meFetchedAt = 0;
+let meValue: AuthUser | null | undefined;
+
+export function fetchMe(): Promise<AuthUser | null> {
+  if (mePromise && Date.now() - meFetchedAt < ME_TTL_MS) return mePromise;
+  meFetchedAt = Date.now();
+  const p = fetch("/api/auth/me", { credentials: "include" }).then(async (response) => {
+    const body = await response.json().catch(() => null);
+    const user: AuthUser | null = response.ok && body?.user ? body.user : null;
+    meValue = user;
+    if (user) void bridgeSupabaseSession();
+    return user;
+  });
+  // Erreur réseau : on ne garde pas la promesse rejetée en cache.
+  p.catch(() => {
+    if (mePromise === p) mePromise = null;
+  });
+  mePromise = p;
+  return p;
+}
+
 export function useAuth() {
-  const [user, setUser] = useState<AuthUser | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState<AuthUser | null>(meValue ?? null);
+  const [loading, setLoading] = useState(meValue === undefined);
 
   useEffect(() => {
     let mounted = true;
-    fetch("/api/auth/me", { credentials: "include" })
-      .then(async (response) => {
-        const body = await response.json().catch(() => null);
-        if (!mounted) return;
-        setUser(response.ok && body?.user ? body.user : null);
-        if (response.ok && body?.user) void bridgeSupabaseSession();
+    fetchMe()
+      .then((u) => {
+        if (mounted) setUser(u);
       })
       .catch(() => {
         if (mounted) setUser(null);

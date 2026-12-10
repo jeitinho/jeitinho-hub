@@ -461,6 +461,7 @@ export const CHANNEL_LABELS: Record<string, string> = {
   email: "E-mail",
   instagram: "Instagram",
   getyourguide: "GetYourGuide",
+  google: "Google",
 };
 
 /** Onglet nommé : les envois WhatsApp/Instagram successifs réutilisent le même onglet. */

@@ -4,7 +4,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
-import { TASK_KIND_LABELS, fmtDateTime } from "@/lib/ops/ops";
+import { INTERNAL_TASK_KINDS, taskKindLabel, fmtDateTime } from "@/lib/ops/ops";
 import { CHANNEL_LABELS, CHANNEL_TARGETS, missingReason, type SendOption } from "@/lib/ops/send";
 import { copyBeforeOpen, type ValidationActions } from "./use-validation-actions";
 import {
@@ -35,6 +35,8 @@ export function TaskCard({
   const [saving, setSaving] = useState(false);
   const overdue = new Date(task.due_at).getTime() < Date.now();
   const name = plan.contact.name;
+  // « À régler » : une chose à faire soi-même, pas un message à envoyer.
+  const internal = INTERNAL_TASK_KINDS.has(task.kind);
 
   const sent = (o: SendOption) =>
     actions.send(task, name, {
@@ -58,8 +60,10 @@ export function TaskCard({
       <div className="min-w-0 space-y-3 lg:col-start-1 lg:row-start-1">
         <div className="min-w-0">
           <div className="mb-1.5 flex flex-wrap items-center gap-2">
-            <Badge variant="secondary">{TASK_KIND_LABELS[task.kind] ?? task.kind}</Badge>
-            <span className="pill">{CHANNEL_LABELS[task.channel] ?? task.channel}</span>
+            <Badge variant="secondary">{taskKindLabel(task.kind)}</Badge>
+            {!internal && (
+              <span className="pill">{CHANNEL_LABELS[task.channel] ?? task.channel}</span>
+            )}
             <span className={`text-xs ${overdue ? "text-destructive" : "text-muted-foreground"}`}>
               échéance {fmtDateTime(task.due_at)}
             </span>
@@ -67,7 +71,7 @@ export function TaskCard({
           <h3 className="break-words text-sm text-muted-foreground">{task.title}</h3>
           <SourceLink task={task} />
         </div>
-        <RecipientLine plan={plan} />
+        {!internal && <RecipientLine plan={plan} />}
         <NotesBox notes={plan.parsed.notes} />
       </div>
 
@@ -105,7 +109,12 @@ export function TaskCard({
 
       {/* Actions */}
       <div className="min-w-0 space-y-2 lg:col-start-1 lg:row-start-2 lg:self-end">
-        {plan.primary && plan.hasDraft ? (
+        {internal ? (
+          <Button className="h-11 w-full sm:w-auto" onClick={() => actions.done(task)}>
+            <Check />
+            Fait
+          </Button>
+        ) : plan.primary && plan.hasDraft ? (
           <>
             <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
               <SendLink
@@ -154,13 +163,13 @@ export function TaskCard({
         )}
 
         <div className="flex flex-wrap items-center gap-1">
-          {plan.primary && plan.hasDraft && (
+          {!internal && plan.primary && plan.hasDraft && (
             <Button variant="ghost" size="sm" onClick={() => actions.copy(plan.text)}>
               <Copy />
               Copier
             </Button>
           )}
-          {!plan.primary && plan.hasDraft && (
+          {!internal && !plan.primary && plan.hasDraft && (
             <Button variant="ghost" size="sm" onClick={() => actions.send(task, name)}>
               <Check />
               Marquer envoyé

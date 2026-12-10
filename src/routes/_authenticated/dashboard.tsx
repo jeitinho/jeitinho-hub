@@ -147,7 +147,7 @@ const AGENT_TONE: Record<AgentHealth["state"], string> = {
 };
 
 function CockpitPage() {
-  const { canManage, canOperate, user, roles } = useAuth();
+  const { canManage, canOperate, user, roles, loading: authLoading } = useAuth();
   const name = displayName(user);
   const kind = profileKind(roles);
   const { data, isLoading, error } = useQuery({
@@ -220,6 +220,13 @@ function CockpitPage() {
 
   const hello = name ? `${greet}, ${name}.` : `${greet}.`;
 
+  if (authLoading)
+    return (
+      <PageShell eyebrow={dateLabel} title={hello}>
+        <LoadingRows />
+      </PageShell>
+    );
+
   if (!canOperate)
     return (
       <PageShell
@@ -269,9 +276,6 @@ function CockpitPage() {
           <ArrowRight className="h-4 w-4" />
         </Link>
       )}
-      <div className="mb-6">
-        <TodayPosts />
-      </div>
       {isLoading && <LoadingRows />}
       {error && (
         <Card className="border-destructive/40 p-4 text-sm">{(error as Error).message}</Card>
@@ -420,6 +424,9 @@ function CockpitPage() {
               />
             </TileGrid>
           </section>
+
+          {/* 3. Réseaux et groupe WhatsApp : après les clients et les devis */}
+          <TodayPosts />
 
           <div className="grid gap-6 lg:grid-cols-3">
             {/* 3. File À valider, aperçu */}

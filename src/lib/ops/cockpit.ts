@@ -2,7 +2,7 @@ import { supabase } from "@/integrations/supabase/client";
 import {
   AGENTS,
   RETIRED_AGENTS,
-  TASK_KIND_LABELS,
+  taskKindLabel,
   latestByChannel,
   type AgentRun,
   type EventRow,
@@ -314,7 +314,7 @@ export async function fetchCockpit(): Promise<Cockpit> {
     tours,
     tasks: taskRows,
     tasksByKind: [...byKind.entries()]
-      .map(([kind, n]) => ({ kind, n, label: TASK_KIND_LABELS[kind] ?? kind }))
+      .map(([kind, n]) => ({ kind, n, label: taskKindLabel(kind) }))
       .sort((a, b) => b.n - a.n),
     newRequests,
     newApplications,
