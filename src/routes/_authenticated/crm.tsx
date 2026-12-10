@@ -10,7 +10,7 @@ import { DemandesBoard } from "@/components/demandes/demandes-board";
 
 export const Route = createFileRoute("/_authenticated/crm")({
   component: Layout,
-  head: () => ({ meta: [{ title: "CRM — JEITINHO" }] }),
+  head: () => ({ meta: [{ title: "Demandes clients — JEITINHO" }] }),
 });
 
 /** /crm/leads/new est une route enfant : le CRM n'est rendu que sur /crm. */
@@ -34,7 +34,7 @@ function CrmPage() {
   return (
     <PageShell
       eyebrow="Pipeline commercial"
-      title="CRM"
+      title="Demandes clients"
       description="Chaque demande (site jeitinho.fr ou saisie manuelle) suit un seul pipeline, de la première réponse au devis."
       actions={
         <div className="flex flex-wrap items-center gap-2">
