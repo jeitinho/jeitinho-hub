@@ -169,7 +169,7 @@ function EventsPage() {
                     : STATUS_LABEL[e.status]}
                 </Badge>
                 <span className="text-xs text-muted-foreground">
-                  {daysUntil(e.starts_at) >= 0 ? `J-${daysUntil(e.starts_at)}` : "passée"}
+                  {daysUntil(e.starts_at) >= 0 ? `J-${daysUntil(e.starts_at)}` : ""}
                 </span>
               </div>
               <h3 className="text-lg font-display">
