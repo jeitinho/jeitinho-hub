@@ -66,7 +66,7 @@ function TileGrid({ children }: { children: React.ReactNode }) {
   return (
     <div className="space-y-3">
       {active.length > 0 ? (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{active}</div>
+        <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">{active}</div>
       ) : (
         <Card className="p-5 text-[14px] text-muted-foreground">Tout est à jour. Rien n'attend ton action.</Card>
       )}
@@ -118,7 +118,7 @@ function Tile({
       title={error ? `Chargement impossible : ${error}` : undefined}
     >
       <Card
-        className={`relative flex h-full items-start gap-3 overflow-hidden p-4 transition-[border-color,box-shadow] group-hover:border-foreground/20 group-hover:shadow-[0_4px_16px_-8px_rgb(34_30_26/0.18)] ${
+        className={`relative flex h-full flex-col items-start gap-2 overflow-hidden p-3.5 sm:flex-row sm:gap-3 sm:p-4 transition-[border-color,box-shadow] group-hover:border-foreground/20 group-hover:shadow-[0_4px_16px_-8px_rgb(34_30_26/0.18)] ${
           hot ? "before:absolute before:inset-y-0 before:left-0 before:w-[3px] before:bg-primary" : ""
         }`}
       >
@@ -136,7 +136,7 @@ function Tile({
             hint && <p className="truncate text-[11px] text-muted-foreground/80">{hint}</p>
           )}
         </div>
-        <ArrowRight className="h-4 w-4 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
+        <ArrowRight className="hidden h-4 w-4 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 sm:block" />
       </Card>
     </Link>
   );
@@ -601,7 +601,7 @@ function CockpitPage() {
                 </div>
                 {silentAgents.length > 0 && (
                   <ul className="mt-3 space-y-1.5">
-                    {silentAgents.map((a) => (
+                    {silentAgents.slice(0, 4).map((a) => (
                       <li key={a.key} className="flex items-center gap-2 text-xs">
                         <span className={`h-2 w-2 shrink-0 rounded-full ${AGENT_TONE[a.state]}`} />
                         <span className="min-w-0 flex-1 truncate">{a.name}</span>
@@ -610,6 +610,11 @@ function CockpitPage() {
                         </span>
                       </li>
                     ))}
+                    {silentAgents.length > 4 && (
+                      <li className="text-xs text-muted-foreground">
+                        et {silentAgents.length - 4} autre{silentAgents.length - 4 > 1 ? "s" : ""}
+                      </li>
+                    )}
                   </ul>
                 )}
               </Card>
