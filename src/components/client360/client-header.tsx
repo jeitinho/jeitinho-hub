@@ -94,7 +94,8 @@ export function ClientHeader({
         )}
       </div>
 
-      <div className="flex flex-wrap gap-2">
+      {/* Sur téléphone : 4 grosses actions en grille 2×2, faciles à toucher. */}
+      <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap [&>*]:h-11 sm:[&>*]:h-9">
         {wa ? (
           <Button asChild size="sm" variant="outline">
             <a href={wa} target="_blank" rel="noreferrer">
