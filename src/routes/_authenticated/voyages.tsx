@@ -19,7 +19,7 @@ import {
   type TripPhase,
 } from "@/lib/trips/list-rules";
 import { formatMoney } from "@/lib/quotes/status";
-import { tripStatusLabel } from "@/lib/trips/status";
+import { displayTripStatus } from "@/lib/trips/status";
 
 export const Route = createFileRoute("/_authenticated/voyages")({
   component: Layout,
@@ -278,7 +278,9 @@ function Voyages() {
                     </h3>
                   </div>
                   <div className="flex flex-col items-end gap-1">
-                    <Badge variant="secondary">{tripStatusLabel(trip.status)}</Badge>
+                    <Badge variant="secondary">
+                      {displayTripStatus(trip.status, trip.start_date, trip.end_date, today)}
+                    </Badge>
                     {countdownLabel(trip, today) && countdownLabel(trip, today) !== "Terminé" && (
                       <span
                         className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${PHASE_TONE[tripPhase(trip, today)]}`}
@@ -342,6 +344,7 @@ function Voyages() {
                     </div>
                   </div>
                 )}
+                {trip.activity_count > 0 && (
                 <div className="mt-5 grid grid-cols-2 gap-3 text-sm">
                   <div>
                     <p className="text-xs text-muted-foreground">Vente activités</p>
@@ -356,6 +359,7 @@ function Voyages() {
                     </p>
                   </div>
                 </div>
+                )}
               </Card>
             </Link>
           ))}

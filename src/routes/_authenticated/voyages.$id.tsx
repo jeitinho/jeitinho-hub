@@ -59,7 +59,7 @@ import {
   ACTIVITY_STATUSES,
   TRIP_STATUSES,
   activityStatusLabel,
-  tripStatusLabel,
+  displayTripStatus,
 } from "@/lib/trips/status";
 import { confirmAction } from "@/components/confirm-dialog";
 
@@ -857,7 +857,9 @@ function TripDetail() {
                   <h2 className="font-semibold">État du voyage</h2>
                 </div>
                 <p className="text-sm">
-                  Statut : <Badge className="ml-1">{tripStatusLabel(trip.status)}</Badge>
+                  Statut : <Badge className="ml-1">
+                    {displayTripStatus(trip.status, trip.start_date, trip.end_date, todayRio())}
+                  </Badge>
                 </p>
                 <p className="mt-3 text-sm">
                   Accompagnateur :{" "}

@@ -106,9 +106,45 @@ function NewTrip() {
       const me = await fetch("/api/auth/me", { credentials: "include" })
         .then((r) => r.json())
         .catch(() => null);
-      const { data: reference, error: refError } = await supabase.rpc("next_trip_reference");
+      // Une demande du site a souvent déjà créé un voyage « à confirmer » : on le complète
+      // au lieu d'en créer un second pour le même client.
+      let existingId: string | null = null;
+      if (selected?.prospect_id) {
+        const { data: existing } = await supabase
+          .from("trips")
+          .select("id")
+          .eq("source_prospect_id", selected.prospect_id)
+          .is("quote_id", null)
+          .neq("status", "cancelled")
+          .order("created_at", { ascending: true })
+          .limit(1)
+          .maybeSingle();
+        existingId = (existing as { id: string } | null)?.id ?? null;
+      }
+      const fields = {
+        title: title.trim(),
+        client_id: clientId === "none" ? null : clientId,
+        status,
+        start_date: start || null,
+        end_date: end || null,
+        currency: currency.toUpperCase(),
+        party_size: partySize ? Number(partySize) : null,
+        notes: notes.trim() || null,
+      };
+      if (existingId) {
+        const { error: updError } = await supabase
+          .from("trips")
+          .update(fields as never)
+          .eq("id", existingId);
+        if (updError) throw new Error(updError.message);
+      }
+      const { data: reference, error: refError } = existingId
+        ? { data: null, error: null }
+        : await supabase.rpc("next_trip_reference");
       if (refError) throw new Error(refError.message);
-      const { data, error } = await supabase
+      const { data, error } = existingId
+        ? { data: { id: existingId }, error: null }
+        : await supabase
         .from("trips")
         .insert({
           reference: reference as string,
@@ -131,7 +167,7 @@ function NewTrip() {
         try {
           const n = await importQuoteIntoTrip(tripId, selected.id);
           toast.success(
-            `Voyage créé avec ${n} prestation${n > 1 ? "s" : ""} du devis, à placer dans le planning.`,
+            `${existingId ? "Voyage de la demande complété" : "Voyage créé"} avec ${n} prestation${n > 1 ? "s" : ""} du devis, à placer dans le planning.`,
           );
         } catch (e) {
           toast.warning(
