@@ -92,10 +92,12 @@ function ValidationPage() {
     for (const i of byKind) c[bucketOf(i.plan, i.task.kind)]++;
     return c;
   }, [byKind]);
-  const visible = useMemo(
-    () => (bucket === "all" ? byKind : byKind.filter((i) => bucketOf(i.plan, i.task.kind) === bucket)),
-    [byKind, bucket],
-  );
+  const visible = useMemo(() => {
+    if (bucket !== "all") return byKind.filter((i) => bucketOf(i.plan, i.task.kind) === bucket);
+    // Les messages à envoyer d'abord, les tâches internes « À régler » ensuite.
+    const internal = (i: QueueItem) => (bucketOf(i.plan, i.task.kind) === "interne" ? 1 : 0);
+    return [...byKind].sort((a, b) => internal(a) - internal(b));
+  }, [byKind, bucket]);
 
   const startBurst = () => {
     // Prêts à partir d'abord (contact + brouillon), puis le reste, chacun par échéance.
