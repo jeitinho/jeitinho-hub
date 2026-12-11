@@ -17,7 +17,19 @@ function AuthPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
+  const [photo, setPhoto] = useState<File | null>(null);
+  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+
+  const pickPhoto = (file: File | null) => {
+    if (file && !file.type.startsWith("image/")) return toast.error("Choisis une image (photo de toi).");
+    if (file && file.size > 5 * 1024 * 1024) return toast.error("Photo trop lourde (5 Mo maximum).");
+    setPhoto(file);
+    setPhotoPreview((old) => {
+      if (old) URL.revokeObjectURL(old);
+      return file ? URL.createObjectURL(file) : null;
+    });
+  };
 
   useEffect(() => {
     fetch("/api/auth/me", { credentials: "include" }).then((r) => {
@@ -50,13 +62,19 @@ function AuthPage() {
 
   const onSignup = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!photo) return toast.error("Ajoute ta photo pour créer ton compte.");
     setLoading(true);
     try {
+      // La photo part avec l'inscription : l'équipe la voit dès la validation du compte.
+      const form = new FormData();
+      form.set("email", email);
+      form.set("password", password);
+      form.set("fullName", fullName);
+      form.set("photo", photo);
       const response = await fetch("/api/auth/signup", {
         method: "POST",
-        headers: { "content-type": "application/json" },
         credentials: "include",
-        body: JSON.stringify({ email, password, fullName }),
+        body: form,
       });
       const body = await response.json().catch(() => null);
       if (!response.ok) return toast.error(body?.error ?? "Création impossible.");
@@ -106,6 +124,34 @@ function AuthPage() {
             </TabsContent>
             <TabsContent value="signup">
               <form onSubmit={onSignup} className="space-y-4">
+                <div className="flex items-center gap-4">
+                  <label
+                    htmlFor="photo"
+                    className="relative flex h-20 w-20 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border-2 border-dashed border-primary/40 bg-primary/5 text-center text-[11px] leading-tight text-primary transition-colors hover:bg-primary/10"
+                  >
+                    {photoPreview ? (
+                      <img src={photoPreview} alt="Ta photo" className="h-full w-full object-cover" />
+                    ) : (
+                      <span className="px-2">Ajouter ma photo</span>
+                    )}
+                  </label>
+                  <div className="min-w-0 text-sm">
+                    <p className="font-medium">Ta photo (obligatoire)</p>
+                    <p className="text-xs text-muted-foreground">Une photo de toi, visage visible. Elle apparaît dans le hub à côté de ton nom.</p>
+                    {photo && (
+                      <button type="button" onClick={() => pickPhoto(null)} className="mt-1 text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground">
+                        Changer de photo
+                      </button>
+                    )}
+                  </div>
+                  <input
+                    id="photo"
+                    type="file"
+                    accept="image/*"
+                    className="sr-only"
+                    onChange={(e) => pickPhoto(e.target.files?.[0] ?? null)}
+                  />
+                </div>
                 <div className="space-y-2"><Label htmlFor="name">Nom complet</Label><Input id="name" required value={fullName} onChange={(e) => setFullName(e.target.value)} /></div>
                 <div className="space-y-2"><Label htmlFor="email2">Email</Label><Input id="email2" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></div>
                 <div className="space-y-2"><Label htmlFor="password2">Mot de passe</Label><Input id="password2" type="password" required minLength={10} value={password} onChange={(e) => setPassword(e.target.value)} /><p className="text-xs text-muted-foreground">10 caractères minimum.</p></div>

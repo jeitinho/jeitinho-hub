@@ -154,7 +154,7 @@ export function ContactButtons({
           asChild
           variant="outline"
           size="sm"
-          className={compact ? "h-7 w-7 p-0" : "h-8 px-2.5 text-xs"}
+          className={compact ? "h-9 w-9 p-0 sm:h-7 sm:w-7" : "h-9 px-2.5 text-xs sm:h-8"}
         >
           <a
             href={href}

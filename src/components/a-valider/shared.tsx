@@ -2,7 +2,9 @@ import { Link } from "@tanstack/react-router";
 import { useState, type ReactNode, type Ref } from "react";
 import {
   ChevronDown,
+  ClipboardList,
   ExternalLink,
+  Globe,
   Instagram,
   Mail,
   MessageCircle,
@@ -33,6 +35,8 @@ export function ChannelIcon({ channel, className }: { channel: string; className
   if (channel === "whatsapp") return <MessageCircle className={cls} />;
   if (channel === "email") return <Mail className={cls} />;
   if (channel === "instagram") return <Instagram className={cls} />;
+  if (channel === "interne") return <ClipboardList className={cls} />;
+  if (channel === "autre") return <Globe className={cls} />;
   return <UserX className={cls} />;
 }
 
@@ -187,7 +191,8 @@ export function ContactFicheLink({ item }: { item: QueueItem }) {
 export function RecipientLine({ plan, large = false }: { plan: SendPlan; large?: boolean }) {
   const c = plan.contact;
   const item = "inline-flex min-w-0 items-center gap-1.5 hover:text-foreground";
-  const none = !c.phone && !c.rawPhone && !c.email && !c.instagram;
+  // Canal de plateforme (avis Google, GetYourGuide…) : la réponse se publie là-bas, pas besoin de contact.
+  const none = !c.phone && !c.rawPhone && !c.email && !c.instagram && plan.missing !== "channel";
   return (
     <div className="min-w-0">
       <p
@@ -356,6 +361,7 @@ const BUCKETS: { key: ChannelBucket; label: string }[] = [
   { key: "email", label: "E-mail" },
   { key: "instagram", label: "Instagram" },
   { key: "sans_contact", label: "Sans contact" },
+  { key: "interne", label: "À régler" },
   { key: "autre", label: "Autre canal" },
 ];
 
@@ -371,7 +377,7 @@ export function ChannelCounters({
 }) {
   return (
     <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-      {BUCKETS.filter((b) => b.key !== "autre" || counts.autre > 0).map((b) => {
+      {BUCKETS.filter((b) => (b.key !== "autre" && b.key !== "interne") || counts[b.key] > 0).map((b) => {
         const on = active === b.key;
         const warn = b.key === "sans_contact" && counts[b.key] > 0;
         return (

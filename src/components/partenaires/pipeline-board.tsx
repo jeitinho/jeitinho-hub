@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { CalendarClock, MapPin } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
@@ -18,12 +19,46 @@ export function PipelineBoard({
   partners: Partner[];
   onOpen: (id: string) => void;
 }) {
+  const [mobileCol, setMobileCol] = useState<string | null>(null);
+  const columns = PIPELINE_COLUMNS.map((col) => ({
+    col,
+    items: partners.filter((p) => col.statuses.includes(p.status)).sort(pipelineOrder),
+  }));
+  // Sur téléphone, une étape à la fois : celle choisie, sinon la première qui a des partenaires.
+  const current =
+    mobileCol ?? columns.find((c) => c.items.length > 0)?.col.key ?? PIPELINE_COLUMNS[0]?.key;
   return (
+    <div className="space-y-3">
+      <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 md:hidden">
+        {columns.map(({ col, items }) => (
+          <button
+            key={col.key}
+            type="button"
+            onClick={() => setMobileCol(col.key)}
+            className={cn(
+              "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors",
+              current === col.key
+                ? "border-primary bg-primary text-primary-foreground"
+                : "border-border bg-card text-foreground",
+            )}
+          >
+            {col.label}
+            <span className={current === col.key ? "opacity-80" : "text-muted-foreground"}>
+              {items.length}
+            </span>
+          </button>
+        ))}
+      </div>
     <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-5">
-      {PIPELINE_COLUMNS.map((col) => {
-        const items = partners.filter((p) => col.statuses.includes(p.status)).sort(pipelineOrder);
+      {columns.map(({ col, items }) => {
         return (
-          <div key={col.key} className="flex min-w-0 flex-col rounded-lg bg-muted/30 p-2">
+          <div
+            key={col.key}
+            className={cn(
+              "min-w-0 flex-col rounded-lg bg-muted/30 p-2",
+              current === col.key ? "flex" : "hidden md:flex",
+            )}
+          >
             <div className="mb-2 flex items-center justify-between px-1">
               <h3 className="text-xs font-medium">{col.label}</h3>
               <span className="text-[11px] text-muted-foreground">{items.length}</span>
@@ -46,6 +81,7 @@ export function PipelineBoard({
           </div>
         );
       })}
+    </div>
     </div>
   );
 }

@@ -122,10 +122,13 @@ function QuotesList() {
       ) : (
         <div className="space-y-2">
           {rows.map((q: any) => (
-            <Card key={q.id} className="flex flex-wrap items-center justify-between gap-4 p-4">
-              <Link to="/devis/$id" params={{ id: q.id }} className="min-w-0 flex-1">
+            <Card
+              key={q.id}
+              className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
+            >
+              <Link to="/devis/$id" params={{ id: q.id }} className="min-w-0 sm:flex-1">
                 <div className="mb-1 flex items-center gap-2">
-                  <span className="tracked text-xs text-muted-foreground">
+                  <span className="tracked whitespace-nowrap text-xs text-muted-foreground">
                     {q.number ?? q.reference}
                   </span>
                   <span className="pill">{quoteStatusLabel(q.status)}</span>
@@ -137,7 +140,7 @@ function QuotesList() {
                   {q.period_start ? ` · ${formatTripRange(q.period_start, q.period_end)}` : ""}
                 </p>
               </Link>
-              <div className="flex items-center gap-3">
+              <div className="flex items-center justify-between gap-3 border-t border-border/60 pt-3 sm:justify-end sm:border-0 sm:pt-0">
                 <span className="text-lg">
                   {formatMoney(Number(q.total_amount ?? 0), q.currency)}
                 </span>

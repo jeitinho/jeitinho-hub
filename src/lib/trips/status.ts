@@ -1,6 +1,6 @@
 /** Libellés français des statuts de voyage (enum trip_status) et des prestations (trip_activities.status). */
 export const TRIP_STATUS_LABEL: Record<string, string> = {
-  draft: "Brouillon",
+  draft: "À confirmer",
   confirmed: "Confirmé",
   in_progress: "En cours",
   completed: "Terminé",
@@ -33,3 +33,21 @@ export const tripStatusLabel = (s: string | null | undefined) =>
   (s && TRIP_STATUS_LABEL[s]) || s || "—";
 export const activityStatusLabel = (s: string | null | undefined) =>
   (s && ACTIVITY_STATUS_LABEL[s]) || s || "—";
+
+/**
+ * Statut affiché : un voyage confirmé dont les dates sont en cours ou passées se lit
+ * « En cours » ou « Terminé » sans que personne n'ait à changer le statut à la main.
+ */
+export function displayTripStatus(
+  status: string | null | undefined,
+  start: string | null | undefined,
+  end: string | null | undefined,
+  today: string,
+): string {
+  if (status === "confirmed" || status === "in_progress") {
+    const last = end || start;
+    if (last && last < today) return TRIP_STATUS_LABEL.completed;
+    if (start && start <= today) return TRIP_STATUS_LABEL.in_progress;
+  }
+  return tripStatusLabel(status);
+}

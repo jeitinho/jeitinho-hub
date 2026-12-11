@@ -42,6 +42,8 @@ export function DemandesBoard({ onOpenRelances }: { onOpenRelances?: () => void 
   const [todayOnly, setTodayOnly] = useState(false);
   const [showLost, setShowLost] = useState(false);
   const [openKey, setOpenKey] = useState<string | null>(null);
+  // Sur téléphone, une étape à la fois (onglets) plutôt qu'une longue pile de colonnes.
+  const [mobileStage, setMobileStage] = useState<string | null>(null);
   // Glisser-déposer entre colonnes (comme Pipedrive) : déplacement immédiat à l'écran, la base suit.
   const qc = useQueryClient();
   const { moveTo } = useDemandeActions();
@@ -103,6 +105,11 @@ export function DemandesBoard({ onOpenRelances }: { onOpenRelances?: () => void 
   const lost = byStage.get("perdue") ?? [];
   // Une recherche déplie les perdues : un nom cherché ne doit pas rester caché.
   const lostOpen = showLost || search.trim() !== "";
+  // Étape affichée sur téléphone : celle choisie, sinon la première qui contient quelque chose.
+  const currentMobileStage =
+    mobileStage ??
+    BOARD_STAGES.find((s) => (byStage.get(s.key) ?? []).length > 0)?.key ??
+    BOARD_STAGES[0]?.key;
   const resetFilters = () => {
     setSearch("");
     setSource(ALL_SOURCES);
@@ -227,6 +234,35 @@ export function DemandesBoard({ onOpenRelances }: { onOpenRelances?: () => void 
           </Button>
         </Card>
       ) : (
+        <>
+        <div
+          className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:hidden"
+          role="tablist"
+          aria-label="Étapes"
+        >
+          {BOARD_STAGES.map((s) => {
+            const n = (byStage.get(s.key) ?? []).length;
+            const on = currentMobileStage === s.key;
+            return (
+              <button
+                key={s.key}
+                type="button"
+                role="tab"
+                aria-selected={on}
+                onClick={() => setMobileStage(s.key)}
+                className={cn(
+                  "flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-medium transition-colors",
+                  on
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "border-border bg-card text-foreground/80",
+                )}
+              >
+                {s.label}
+                <span className={cn("tabular-nums", on ? "opacity-80" : "text-muted-foreground")}>{n}</span>
+              </button>
+            );
+          })}
+        </div>
         <div className="flex flex-col gap-3 md:grid md:auto-cols-[minmax(236px,1fr)] md:grid-flow-col md:overflow-x-auto md:pb-2">
           {BOARD_STAGES.map((s) => {
             const items = byStage.get(s.key) ?? [];
@@ -248,6 +284,7 @@ export function DemandesBoard({ onOpenRelances }: { onOpenRelances?: () => void 
                 }}
                 className={cn(
                   "flex min-w-0 flex-col rounded-lg bg-muted/30 p-2 transition-colors",
+                  currentMobileStage !== s.key && "hidden md:flex",
                   dragKey && "ring-1 ring-dashed ring-border",
                   overStage === s.key && "bg-primary/10 ring-2 ring-primary/50",
                 )}
@@ -300,6 +337,7 @@ export function DemandesBoard({ onOpenRelances }: { onOpenRelances?: () => void 
             );
           })}
         </div>
+        </>
       )}
 
       {lost.length > 0 && (

@@ -71,10 +71,11 @@ type Item = {
 };
 
 /*
- * Menu rangé selon le parcours d'un client, de la demande à la sortie terrain :
- *   Aujourd'hui → Ventes → Terrain → Offre → Contenu → Événements → Entreprise.
- * Chaque groupe se replie (mémorisé par navigateur) ; celui de la page ouverte reste déplié.
- * Les noms viennent de NAV_LABELS (lib/nav-labels.ts), partagés avec le mobile et le titre.
+ * Menu rangé par métier, du plus fréquent au plus rare :
+ *   Aujourd'hui → Clients → Voyages & terrain → Soirées → Partenaires,
+ * puis deux groupes repliés par défaut (Offre & contenus, Entreprise) pour les écrans
+ * qu'on ouvre rarement. Chaque groupe se replie (mémorisé par navigateur) ; celui de la
+ * page ouverte reste déplié. Noms : NAV_LABELS (lib/nav-labels.ts).
  */
 const GROUPS: { id: string; label: string; items: Item[] }[] = [
   {
@@ -88,80 +89,84 @@ const GROUPS: { id: string; label: string; items: Item[] }[] = [
   },
   {
     id: "sales",
-    label: "Ventes",
+    label: "Clients",
     items: [
       { url: "/crm", icon: Users, module: "crm" },
-      { url: "/boite-reception", icon: Inbox, module: "boite-reception" },
-      { url: "/devis", icon: FileText, module: "devis" },
       { url: "/clients", icon: UserRound, module: "clients" },
+      { url: "/devis", icon: FileText, module: "devis" },
+      { url: "/boite-reception", icon: Inbox, module: "boite-reception" },
     ],
   },
   {
     id: "field",
-    label: "Terrain",
+    label: "Voyages & terrain",
     items: [
       { url: "/voyages", icon: Plane, module: "voyages" },
-      { url: "/dispatch", icon: Waypoints, module: "dispatch" },
       { url: "/manifest", icon: ListChecks, module: "manifest" },
-    ],
-  },
-  {
-    id: "offer",
-    label: "Offre",
-    items: [
-      { url: "/experiences", icon: Palmtree, module: "experiences" },
-      { url: "/services", icon: Wrench, module: "services" },
-      { url: "/billetterie", icon: Ticket, module: "billetterie" },
-      { url: "/distribution", icon: Store, module: "distribution" },
-      { url: "/tarifs", icon: Calculator, module: "tarifs" },
-    ],
-  },
-  {
-    id: "content",
-    label: "Contenu",
-    items: [
-      { url: "/contenus", icon: Library, module: "contenus" },
-      { url: "/blog", icon: BookOpen, module: "blog" },
-      { url: "/whatsapp", icon: MessageCircle, module: "whatsapp" },
-      { url: "/manuel", icon: BookMarked, module: "manuel" },
-      { url: "/mediatheque", icon: Images, module: "mediatheque" },
+      { url: "/dispatch", icon: Waypoints, module: "dispatch" },
     ],
   },
   {
     id: "events",
-    label: "Événements",
+    label: "Soirées",
     items: [
       { url: "/evenements", icon: PartyPopper, module: "evenements" },
       { url: "/audience", icon: Contact, module: "audience" },
     ],
   },
   {
+    id: "partners",
+    label: "Partenaires",
+    items: [
+      { url: "/partenaires", icon: Handshake, module: "partenaires" },
+      { url: "/distribution", icon: Store, module: "distribution" },
+    ],
+  },
+  {
+    id: "offer",
+    label: "Offre & contenus",
+    items: [
+      { url: "/experiences", icon: Palmtree, module: "experiences" },
+      { url: "/services", icon: Wrench, module: "services" },
+      { url: "/billetterie", icon: Ticket, module: "billetterie" },
+      { url: "/tarifs", icon: Calculator, module: "tarifs" },
+      { url: "/contenus", icon: Library, module: "contenus" },
+      { url: "/blog", icon: BookOpen, module: "blog" },
+      { url: "/whatsapp", icon: MessageCircle, module: "whatsapp" },
+      { url: "/mediatheque", icon: Images, module: "mediatheque" },
+      { url: "/manuel", icon: BookMarked, module: "manuel" },
+    ],
+  },
+  {
     id: "company",
     label: "Entreprise",
     items: [
-      { url: "/associes", icon: Scale, module: "associes" },
       { url: "/finances", icon: Wallet, module: "finances" },
-      { url: "/partenaires", icon: Handshake, module: "partenaires" },
+      { url: "/associes", icon: Scale, module: "associes" },
       { url: "/demandes", icon: Send, module: "demandes" },
       { url: "/agents", icon: Bot, module: "agents" },
     ],
   },
 ];
 
-/** Raccourcis de création, filtrés par droits. */
-const CREATE: { url: string; label: string; module: string; icon: React.ComponentType<{ className?: string }> }[] = [
-  { url: "/crm/leads/new", label: "Nouvelle demande", module: "crm", icon: Users },
-  { url: "/devis/new", label: "Nouveau devis", module: "devis", icon: FileText },
-  { url: "/voyages/new", label: "Nouveau voyage", module: "voyages", icon: Plane },
-  { url: "/clients/new", label: "Nouveau client", module: "clients", icon: UserRound },
+/** Groupes repliés tant que la personne ne les a jamais ouverts. */
+const FOLDED_BY_DEFAULT = ["offer", "company"];
+
+/** Raccourcis de création, filtrés par droits (menu « Créer » et bouton + du téléphone). */
+export const CREATE: { url: string; label: string; hint: string; module: string; icon: React.ComponentType<{ className?: string }> }[] = [
+  { url: "/clients/new", label: "Nouveau client", hint: "Le nom suffit pour commencer", module: "clients", icon: UserRound },
+  { url: "/crm/leads/new", label: "Nouvelle demande", hint: "Reçue par WhatsApp, Instagram…", module: "crm", icon: Users },
+  { url: "/devis/new", label: "Nouveau devis", hint: "Prestations du catalogue, PDF", module: "devis", icon: FileText },
+  { url: "/voyages/new", label: "Nouveau voyage", hint: "Planning jour par jour", module: "voyages", icon: Plane },
 ];
 
 const FOLD_KEY = "hub-nav-folded";
 function readFolded(): string[] {
   try {
-    return JSON.parse(localStorage.getItem(FOLD_KEY) ?? "[]");
+    const stored = localStorage.getItem(FOLD_KEY);
+    return stored === null ? FOLDED_BY_DEFAULT : JSON.parse(stored);
   } catch {
-    return [];
+    return FOLDED_BY_DEFAULT;
   }
 }
 

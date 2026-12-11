@@ -1,6 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import { markTaskSent, type CrmTask } from "@/lib/crm/crm";
-import { setTaskStatus, type ValidationTask } from "@/lib/ops/ops";
+import { INTERNAL_TASK_KINDS, setTaskStatus, type ValidationTask } from "@/lib/ops/ops";
 
 /*
  * « Envoi en 1 clic » (module À valider) : destinataire résolu, découpage du
@@ -522,7 +522,7 @@ export type SendPlan = {
   placeholders: string[];
 };
 
-export type ChannelBucket = SendChannel | "sans_contact" | "autre";
+export type ChannelBucket = SendChannel | "sans_contact" | "interne" | "autre";
 
 export function contactFor(task: ValidationTask, r: TaskRecipient | undefined): Contact {
   const rawPhone = r?.phone?.trim() || null;
@@ -608,7 +608,9 @@ export function planSend(
   };
 }
 
-export function bucketOf(plan: SendPlan): ChannelBucket {
+export function bucketOf(plan: SendPlan, kind?: string): ChannelBucket {
+  // Les tâches internes (« À régler ») ne s'envoient à personne : elles ne comptent pas comme « sans contact ».
+  if (kind && INTERNAL_TASK_KINDS.has(kind)) return "interne";
   if (plan.primary) return plan.primary.channel;
   return plan.missing === "channel" ? "autre" : "sans_contact";
 }

@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import { z } from "zod";
 import { toast } from "sonner";
 import {
@@ -77,7 +77,7 @@ const searchSchema = z.object({ id: z.string().uuid().optional() });
 export const Route = createFileRoute("/_authenticated/evenements")({
   validateSearch: searchSchema,
   component: EventsPage,
-  head: () => ({ meta: [{ title: "Événements — JEITINHO" }] }),
+  head: () => ({ meta: [{ title: "Soirées — JEITINHO" }] }),
 });
 
 const CHANNEL_LABEL: Record<string, string> = {
@@ -106,15 +106,23 @@ function EventsPage() {
   const event = id ? data.find((e) => e.id === id) : undefined;
   if (id && event) return <EventDetail event={event} />;
 
+  // À venir d'abord (la plus proche en haut), puis les soirées passées (la plus récente en haut).
+  const upcoming = data
+    .filter((e) => daysUntil(e.starts_at) >= 0)
+    .sort((a, b) => a.starts_at.localeCompare(b.starts_at));
+  const past = data
+    .filter((e) => daysUntil(e.starts_at) < 0)
+    .sort((a, b) => b.starts_at.localeCompare(a.starts_at));
+
   return (
     <PageShell
       eyebrow="Événementiel"
-      title="Événements"
+      title="Soirées"
       description="Billetterie, relais et commissions, caisse et partage de chaque soirée."
       actions={
-        <Button className="btn-primary" onClick={() => setCreating(true)}>
+        <Button className="btn-primary h-11" onClick={() => setCreating(true)}>
           <Plus className="mr-2 h-4 w-4" />
-          Nouvel événement
+          Nouvelle soirée
         </Button>
       }
     >
@@ -123,14 +131,45 @@ function EventsPage() {
       {error && (
         <Card className="border-destructive/40 p-6 text-sm">{(error as Error).message}</Card>
       )}
+      {!isLoading && !error && upcoming.length === 0 && !creating && (
+        <Card className="mb-4 flex flex-col items-start gap-3 border-dashed p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="font-display text-lg">Aucune soirée à venir</p>
+            <p className="text-sm text-muted-foreground">
+              Ajoute la prochaine pour suivre ses billets, ses relais et sa caisse ici.
+            </p>
+          </div>
+          <Button className="h-11" onClick={() => setCreating(true)}>
+            <Plus className="mr-2 h-4 w-4" />
+            Ajouter une soirée
+          </Button>
+        </Card>
+      )}
+      {past.length > 0 && upcoming.length > 0 && (
+        <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+          À venir
+        </p>
+      )}
       <div className="grid gap-3 md:grid-cols-2">
-        {data.map((e) => (
-          <Link key={e.id} to="/evenements" search={{ id: e.id }}>
-            <Card className="p-5 transition-colors hover:bg-muted/30">
+        {[...upcoming, ...past].map((e, idx) => (
+          <Fragment key={e.id}>
+            {past.length > 0 && idx === upcoming.length && (
+              <p className="mt-3 text-xs font-medium uppercase tracking-wide text-muted-foreground md:col-span-2">
+                Passées
+              </p>
+            )}
+          <Link to="/evenements" search={{ id: e.id }}>
+            <Card
+              className={`p-5 transition-colors hover:bg-muted/30 ${daysUntil(e.starts_at) < 0 ? "opacity-75" : ""}`}
+            >
               <div className="mb-2 flex items-center justify-between">
-                <Badge variant="secondary">{STATUS_LABEL[e.status]}</Badge>
+                <Badge variant="secondary">
+                  {daysUntil(e.starts_at) < 0 && e.status === "en_vente"
+                    ? "Terminée"
+                    : STATUS_LABEL[e.status]}
+                </Badge>
                 <span className="text-xs text-muted-foreground">
-                  {daysUntil(e.starts_at) >= 0 ? `J-${daysUntil(e.starts_at)}` : "passé"}
+                  {daysUntil(e.starts_at) >= 0 ? `J-${daysUntil(e.starts_at)}` : ""}
                 </span>
               </div>
               <h3 className="text-lg font-display">
@@ -143,6 +182,7 @@ function EventsPage() {
               </p>
             </Card>
           </Link>
+          </Fragment>
         ))}
       </div>
     </PageShell>

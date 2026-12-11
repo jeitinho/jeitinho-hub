@@ -76,14 +76,16 @@ export async function getCurrentUser(request: Request): Promise<{ user: AuthUser
 export async function resolveSession(session: SessionPayload): Promise<{ user: AuthUser; session: SessionPayload } | null> {
   return resolveUser(session);
 }
-export async function signUp(email: string, password: string, fullName: string) {
-  const response = await fetch(`${SUPABASE_URL}/auth/v1/signup`, { method: "POST", headers: headers(), body: JSON.stringify({ email: email.toLowerCase(), password, data: { full_name: fullName } }) });
+export async function signUp(email: string, password: string, fullName: string, avatarPath?: string) {
+  const data: Record<string, string> = { full_name: fullName };
+  if (avatarPath) data.avatar_url = avatarPath;
+  const response = await fetch(`${SUPABASE_URL}/auth/v1/signup`, { method: "POST", headers: headers(), body: JSON.stringify({ email: email.toLowerCase(), password, data }) });
   const body = await response.json().catch(() => null);
   if (!response.ok) {
     if (body?.msg?.toLowerCase?.().includes("already registered")) throw new Error("Un compte existe déjà avec cet email.");
     throw new Error(body?.msg ?? body?.message ?? body?.error_description ?? `Création impossible (Supabase ${response.status}).`);
   }
-  return body as { user?: SupabaseUser; access_token?: string; refresh_token?: string };
+  return body as { user?: SupabaseUser; id?: string; access_token?: string; refresh_token?: string };
 }
 export async function requestPasswordReset(email: string, redirectTo: string) {
   const response = await fetch(`${SUPABASE_URL}/auth/v1/recover`, { method: "POST", headers: headers(), body: JSON.stringify({ email: email.toLowerCase(), redirect_to: redirectTo }) });

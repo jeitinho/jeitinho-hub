@@ -71,6 +71,18 @@ export async function addPayment(row: NewPayment) {
   if (!(row.amount > 0)) throw new Error("Le montant doit être supérieur à 0.");
   if (!row.paid_at) throw new Error("La date du paiement est obligatoire.");
   check(await db.from("payments").insert(row));
+  await confirmTripAfterPayment(row).catch(() => undefined);
+}
+
+/** Un paiement reçu confirme le voyage lié (directement ou par son devis) s'il était « à confirmer ». */
+async function confirmTripAfterPayment(row: NewPayment) {
+  let tripId = row.trip_id;
+  if (!tripId && row.quote_id) {
+    const { data } = await db.from("quotes").select("trip_id").eq("id", row.quote_id).maybeSingle();
+    tripId = (data as { trip_id: string | null } | null)?.trip_id ?? null;
+  }
+  if (!tripId) return;
+  await db.from("trips").update({ status: "confirmed" }).eq("id", tripId).eq("status", "draft");
 }
 
 export async function deletePayment(id: string) {
