@@ -433,6 +433,7 @@ function PartnerForm({
                   <Link
                     key={t.id}
                     to="/a-valider"
+                    search={(t.status === "a_valider" ? { task: t.id } : {}) as never}
                     className="flex items-center justify-between gap-2 rounded-md border border-border/60 px-3 py-2 hover:bg-muted/50"
                   >
                     <span className="min-w-0">

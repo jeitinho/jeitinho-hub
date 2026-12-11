@@ -291,6 +291,7 @@ function DemandeDetail({
                 {t.status === "a_valider" ? (
                   <Link
                     to="/a-valider"
+                    search={{ task: t.id } as never}
                     className="inline-flex shrink-0 items-center gap-1 text-xs text-amber-700 hover:underline dark:text-amber-300"
                   >
                     <ClipboardCheck className="h-3 w-3" />À valider
