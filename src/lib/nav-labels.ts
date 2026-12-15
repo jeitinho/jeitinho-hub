@@ -8,7 +8,8 @@ import { t } from "@/lib/i18n";
  */
 export const NAV_LABELS: Record<string, string> = {
   dashboard: "Aujourd'hui",
-  "a-valider": "À envoyer",
+  "a-valider": "À valider",
+  messages: "Messages des agents",
   calendrier: "Calendrier",
   crm: "Demandes clients",
   "boite-reception": "Boîte de réception",

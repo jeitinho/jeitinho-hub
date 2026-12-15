@@ -59,6 +59,10 @@ export const TASK_KIND_LABELS: Record<string, string> = {
   relance_rp: "Relance partenaire",
   partenaire_jeitinho: "Partenaire JEITINHO",
   fidelisation: "Fidélisation",
+  valider_contenu: "Contenu à valider",
+  valider_plan: "Plan de com",
+  valider_depense: "Dépense pub",
+  confirmation_client: "Confirmation client",
 };
 
 /** Libellé lisible d'un type de tâche, même pour un type ajouté plus tard par un agent. */

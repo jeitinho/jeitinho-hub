@@ -162,6 +162,7 @@ export const MODULE_ACCESS: Record<string, AppRole[]> = {
   analytics: ["admin", "manager"],
   parametres: ["admin", "manager"],
   "a-valider": ["admin", "manager"],
+  messages: ["admin"],
   agents: ["admin", "manager"],
   evenements: ["admin", "manager"],
   whatsapp: ["admin", "manager", "redacteur_chef", "redacteur"],

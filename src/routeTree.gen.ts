@@ -37,6 +37,7 @@ import { Route as AuthenticatedFinancesRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedManifestRouteImport } from './routes/_authenticated/manifest'
 import { Route as AuthenticatedManuelRouteImport } from './routes/_authenticated/manuel'
 import { Route as AuthenticatedMediathequeRouteImport } from './routes/_authenticated/mediatheque'
+import { Route as AuthenticatedMessagesRouteImport } from './routes/_authenticated/messages'
 import { Route as AuthenticatedParametresRouteImport } from './routes/_authenticated/parametres'
 import { Route as AuthenticatedPartenairesRouteImport } from './routes/_authenticated/partenaires'
 import { Route as AuthenticatedServicesRouteImport } from './routes/_authenticated/services'
@@ -223,6 +224,11 @@ const AuthenticatedMediathequeRoute =
     path: '/mediatheque',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedMessagesRoute = AuthenticatedMessagesRouteImport.update({
+  id: '/messages',
+  path: '/messages',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedParametresRoute = AuthenticatedParametresRouteImport.update({
   id: '/parametres',
   path: '/parametres',
@@ -468,6 +474,7 @@ export interface FileRoutesByFullPath {
   '/manifest': typeof AuthenticatedManifestRoute
   '/manuel': typeof AuthenticatedManuelRoute
   '/mediatheque': typeof AuthenticatedMediathequeRoute
+  '/messages': typeof AuthenticatedMessagesRoute
   '/parametres': typeof AuthenticatedParametresRouteWithChildren
   '/partenaires': typeof AuthenticatedPartenairesRoute
   '/services': typeof AuthenticatedServicesRouteWithChildren
@@ -538,6 +545,7 @@ export interface FileRoutesByTo {
   '/manifest': typeof AuthenticatedManifestRoute
   '/manuel': typeof AuthenticatedManuelRoute
   '/mediatheque': typeof AuthenticatedMediathequeRoute
+  '/messages': typeof AuthenticatedMessagesRoute
   '/parametres': typeof AuthenticatedParametresRouteWithChildren
   '/partenaires': typeof AuthenticatedPartenairesRoute
   '/services': typeof AuthenticatedServicesRouteWithChildren
@@ -610,6 +618,7 @@ export interface FileRoutesById {
   '/_authenticated/manifest': typeof AuthenticatedManifestRoute
   '/_authenticated/manuel': typeof AuthenticatedManuelRoute
   '/_authenticated/mediatheque': typeof AuthenticatedMediathequeRoute
+  '/_authenticated/messages': typeof AuthenticatedMessagesRoute
   '/_authenticated/parametres': typeof AuthenticatedParametresRouteWithChildren
   '/_authenticated/partenaires': typeof AuthenticatedPartenairesRoute
   '/_authenticated/services': typeof AuthenticatedServicesRouteWithChildren
@@ -682,6 +691,7 @@ export interface FileRouteTypes {
     | '/manifest'
     | '/manuel'
     | '/mediatheque'
+    | '/messages'
     | '/parametres'
     | '/partenaires'
     | '/services'
@@ -752,6 +762,7 @@ export interface FileRouteTypes {
     | '/manifest'
     | '/manuel'
     | '/mediatheque'
+    | '/messages'
     | '/parametres'
     | '/partenaires'
     | '/services'
@@ -823,6 +834,7 @@ export interface FileRouteTypes {
     | '/_authenticated/manifest'
     | '/_authenticated/manuel'
     | '/_authenticated/mediatheque'
+    | '/_authenticated/messages'
     | '/_authenticated/parametres'
     | '/_authenticated/partenaires'
     | '/_authenticated/services'
@@ -1087,6 +1099,13 @@ declare module '@tanstack/react-router' {
       path: '/mediatheque'
       fullPath: '/mediatheque'
       preLoaderRoute: typeof AuthenticatedMediathequeRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/messages': {
+      id: '/_authenticated/messages'
+      path: '/messages'
+      fullPath: '/messages'
+      preLoaderRoute: typeof AuthenticatedMessagesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/parametres': {
@@ -1544,6 +1563,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedManifestRoute: typeof AuthenticatedManifestRoute
   AuthenticatedManuelRoute: typeof AuthenticatedManuelRoute
   AuthenticatedMediathequeRoute: typeof AuthenticatedMediathequeRoute
+  AuthenticatedMessagesRoute: typeof AuthenticatedMessagesRoute
   AuthenticatedParametresRoute: typeof AuthenticatedParametresRouteWithChildren
   AuthenticatedPartenairesRoute: typeof AuthenticatedPartenairesRoute
   AuthenticatedServicesRoute: typeof AuthenticatedServicesRouteWithChildren
@@ -1576,6 +1596,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedManifestRoute: AuthenticatedManifestRoute,
   AuthenticatedManuelRoute: AuthenticatedManuelRoute,
   AuthenticatedMediathequeRoute: AuthenticatedMediathequeRoute,
+  AuthenticatedMessagesRoute: AuthenticatedMessagesRoute,
   AuthenticatedParametresRoute: AuthenticatedParametresRouteWithChildren,
   AuthenticatedPartenairesRoute: AuthenticatedPartenairesRoute,
   AuthenticatedServicesRoute: AuthenticatedServicesRouteWithChildren,

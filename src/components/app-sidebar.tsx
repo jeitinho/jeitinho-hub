@@ -28,6 +28,7 @@ import {
   ListChecks,
   Waypoints,
   ClipboardCheck,
+  Bell,
   Bot,
   PartyPopper,
   MessageCircle,
@@ -84,6 +85,7 @@ const GROUPS: { id: string; label: string; items: Item[] }[] = [
     items: [
       { url: "/dashboard", icon: Sun, module: "dashboard" },
       { url: "/a-valider", icon: ClipboardCheck, module: "a-valider" },
+      { url: "/messages", icon: Bell, module: "messages" },
       { url: "/calendrier", icon: Calendar, module: "calendrier" },
     ],
   },

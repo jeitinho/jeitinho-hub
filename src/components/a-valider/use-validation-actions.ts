@@ -66,6 +66,12 @@ export function useValidationActions() {
         withUndo(task, () => markSent(task), "Fait", opts),
       discard: (task: ValidationTask, opts?: Opts) =>
         withUndo(task, () => discardTask(task), "Écarté", opts),
+      /** Décision (contenu, plan, dépense) : Validé = 'envoye', lu par les agents. */
+      approve: (task: ValidationTask, opts?: Opts) =>
+        withUndo(task, () => markSent(task), "Validé", opts),
+      /** Décision refusée = 'annule' : l'agent abandonne ce contenu. */
+      reject: (task: ValidationTask, opts?: Opts) =>
+        withUndo(task, () => discardTask(task), "Pas validé", opts),
       snooze: async (task: ValidationTask) => {
         removeLocal(task.id);
         try {
