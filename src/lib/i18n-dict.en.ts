@@ -2215,4 +2215,10 @@ export const EN_DICT: Record<string, string> = {
   "Aucune action disponible avec vos rôles.": "No action available with your roles.",
   "Nouveau rendez-vous": "New appointment",
   "Les demandes du site jeitinho.fr arrivent ici automatiquement.": "Requests from jeitinho.fr arrive here automatically.",
+  "Messages des agents": "Agent messages",
+  "À décider": "To decide",
+  "Pas validé": "Not approved",
+  "Enregistrer et valider": "Save and approve",
+  "Enregistrer sans valider": "Save without approving",
+  "Aucun message à envoyer": "No message to send",
 };

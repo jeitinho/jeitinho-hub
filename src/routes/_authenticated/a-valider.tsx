@@ -11,6 +11,8 @@ import { bucketOf, fetchTaskRecipients, planSend, type ChannelBucket } from "@/l
 import { BurstMode } from "@/components/a-valider/burst-mode";
 import { ChannelCounters, type QueueItem } from "@/components/a-valider/shared";
 import { TaskCard } from "@/components/a-valider/task-card";
+import { DecisionCard } from "@/components/a-valider/decision-card";
+import { isDecision } from "@/lib/ops/decisions";
 import {
   VALIDATION_KEY,
   useValidationActions,
@@ -23,7 +25,7 @@ const searchSchema = z.object({ task: z.string().optional().catch(undefined) });
 export const Route = createFileRoute("/_authenticated/a-valider")({
   validateSearch: searchSchema,
   component: ValidationPage,
-  head: () => ({ meta: [{ title: "À envoyer — JEITINHO" }] }),
+  head: () => ({ meta: [{ title: "À valider — JEITINHO" }] }),
 });
 
 const BUCKET_LABELS: Record<ChannelBucket, string> = {
@@ -48,7 +50,10 @@ function ValidationPage() {
     queryFn: fetchValidationQueue,
     refetchInterval: 60_000,
   });
-  const data = useMemo(() => queue.data ?? [], [queue.data]);
+  const all = useMemo(() => queue.data ?? [], [queue.data]);
+  // Décisions (contenu, plan, dépense) : à part, en haut, avec Validé / Pas validé / Modifier.
+  const decisions = useMemo(() => all.filter((t) => isDecision(t.kind)), [all]);
+  const data = useMemo(() => all.filter((t) => !isDecision(t.kind)), [all]);
   const ids = useMemo(() => data.map((t) => t.id).sort(), [data]);
   const recipients = useQuery({
     queryKey: ["ops", "task-recipients", ids],
@@ -115,17 +120,17 @@ function ValidationPage() {
   const loading = queue.isLoading || (ids.length > 0 && recipients.isLoading);
 
   useEffect(() => {
-    if (!focusTask || loading) return;
+    if (!focusTask || queue.isLoading) return;
     document
       .getElementById(`task-${focusTask}`)
       ?.scrollIntoView({ behavior: "smooth", block: "center" });
-  }, [focusTask, loading]);
+  }, [focusTask, queue.isLoading]);
 
   return (
     <PageShell
       eyebrow="Pilotage"
-      title="À envoyer"
-      description="Tout ce que les agents ont préparé : réponses aux leads, relances, pitchs partenaires, suivis acheteurs. Chaque message part en un clic, rien ne part sans validation."
+      title="À valider"
+      description="En haut, tes décisions : Validé, Pas validé ou Modifier. En dessous, les messages préparés par les agents, qui partent en un clic."
       actions={
         <Button className="h-11" onClick={startBurst} disabled={loading || !visible.length}>
           <Zap />
@@ -133,6 +138,30 @@ function ValidationPage() {
         </Button>
       }
     >
+      {!queue.isLoading && decisions.length > 0 && (
+        <section className="mb-8 space-y-3">
+          <h2 className="font-display text-lg">
+            À décider <span className="text-muted-foreground">({decisions.length})</span>
+          </h2>
+          {decisions.map((t) => (
+            <div
+              key={t.id}
+              id={`task-${t.id}`}
+              className={
+                focusTask === t.id
+                  ? "scroll-mt-24 rounded-lg ring-2 ring-primary ring-offset-2 ring-offset-background"
+                  : undefined
+              }
+            >
+              <DecisionCard task={t} actions={actions} />
+            </div>
+          ))}
+        </section>
+      )}
+
+      <h2 className="mb-3 font-display text-lg">
+        À envoyer <span className="text-muted-foreground">({data.length})</span>
+      </h2>
       <div className="mb-5 space-y-3">
         <ChannelCounters counts={bucketCounts} active={bucket} onToggle={setBucket} />
         <div className="flex flex-wrap gap-2">
@@ -170,7 +199,7 @@ function ValidationPage() {
         <Card className="border-dashed p-12 text-center sm:p-16">
           <Inbox className="mx-auto mb-4 h-8 w-8 text-primary" />
           <h3 className="text-xl font-display">
-            {data.length ? "Rien pour ce filtre" : "Rien à valider"}
+            {data.length ? "Rien pour ce filtre" : "Aucun message à envoyer"}
           </h3>
           <p className="mt-2 text-sm text-muted-foreground">
             {data.length

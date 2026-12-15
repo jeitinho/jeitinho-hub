@@ -2259,4 +2259,10 @@ export const PT_DICT: Record<string, string> = {
   "Aucune action disponible avec vos rôles.": "Nenhuma ação disponível com suas funções.",
   "Nouveau rendez-vous": "Novo compromisso",
   "Les demandes du site jeitinho.fr arrivent ici automatiquement.": "As demandas do site jeitinho.fr chegam aqui automaticamente.",
+  "Messages des agents": "Mensagens dos agentes",
+  "À décider": "A decidir",
+  "Pas validé": "Não validado",
+  "Enregistrer et valider": "Salvar e validar",
+  "Enregistrer sans valider": "Salvar sem validar",
+  "Aucun message à envoyer": "Nenhuma mensagem a enviar",
 };
