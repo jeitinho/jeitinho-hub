@@ -2265,4 +2265,10 @@ export const PT_DICT: Record<string, string> = {
   "Enregistrer et valider": "Salvar e validar",
   "Enregistrer sans valider": "Salvar sem validar",
   "Aucun message à envoyer": "Nenhuma mensagem a enviar",
+  "Point de rendez-vous": "Ponto de encontro",
+  "personnes": "pessoas",
+  "pers.": "pess.",
+  "sorties": "saídas",
+  "Opt-in newsletter": "Opt-in da newsletter",
+  "Infos": "Info",
 };
